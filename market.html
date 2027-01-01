@@ -35,8 +35,8 @@
 
 <section id="home" class="screen active">
   <div class="hero" style="background:url('hero.jpg') center/cover no-repeat;min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:20px">
-    <h1 style="color:#fff;max-width:58%;margin:0;text-shadow:0 2px 6px rgba(0,0,0,.6)">Soko, Chat na Cashback - Sehemu Moja!</h1>
-    <p style="color:#fff;max-width:58%;text-shadow:0 1px 4px rgba(0,0,0,.6)">Nunua na uuze Tanzania nzima.</p>
+    <h1 style="color:#fff;max-width:58%;margin:0;text-shadow:0 2px 6px rgba(0,0,0,.6)">Post Bure. Uza Bure. Chat na Mteja Wako!</h1>
+    <p style="color:#fff;max-width:58%;text-shadow:0 1px 4px rgba(0,0,0,.6)">Nunua na uuze Tanzania nzima, bila kamisheni.</p>
     <button class="btn btn-y" style="width:auto" onclick="go('market')">🛒 Anza Kununua</button>
   </div>
   <input placeholder="🔍 Tafuta bidhaa..." oninput="searchFromHome(this.value)">
@@ -54,14 +54,14 @@
     <button class="btn" onclick="go('wallet')">Fungua Wallet</button>
   </div>
   <h2>🔥 Bidhaa Bora</h2>
-  <div class="grid" id="bestProducts"></div>
+  <div id="bestProducts"></div>
 </section>
 
 <section id="market" class="screen">
   <h2>🛒 Soko</h2>
   <input id="search" placeholder="🔍 Tafuta bidhaa, aina au mkoa..." oninput="renderProducts()">
   <div class="chips" id="chips"></div>
-  <div class="grid" id="products"></div>
+  <div id="products"></div>
   <div class="card">
     <b>🧺 Kikapu: <span id="cartCount">0</span> bidhaa</b>
     <p class="price" id="cartTotal">TSh 0</p>
@@ -93,8 +93,8 @@
   <input id="pRegion" placeholder="Mkoa bidhaa ilipo. Mfano: Arusha">
   <input id="pArea" placeholder="Sehemu gani ndani ya mkoa? Mfano: Kimandolu">
   <input id="pPhone" type="tel" placeholder="Namba yako ya simu. Mfano: 07XX XXX XXX">
-  <textarea id="pDesc" placeholder="Maelezo zaidi ya bidhaa"></textarea>
-  <button class="btn" onclick="postProduct()">📤 Chapisha Bidhaa</button>
+  <textarea id="pDesc" placeholder="Maelezo ya bidhaa, kama unavyoandika post Facebook"></textarea>
+  <button class="btn" onclick="postProduct()">📤 Chapisha Bidhaa Bure</button>
 </section>
 
 <section id="driver" class="screen">
@@ -246,6 +246,18 @@
   <button data-nav="chat" onclick="location.href='index.html'"><b>💬</b>Ujumbe</button>
   <button data-nav="account" onclick="go('account')"><b>👤</b>Akaunti</button>
 </nav>
+
+<div id="boostBox">
+  <div>
+    <h3>🚀 Boost Bidhaa Yako</h3>
+    <p class="small">Kila kitu TinTon ni bure. Boost ni hiari yako: bidhaa yako itaonekana juu kuliko nyingine kwa <b>siku 5</b>.</p>
+    <p>Lipa <b>TSh 10,000</b> kwenda: <b>0707236117</b></p>
+    <p>Code yako: <b id="boostCode"></b></p>
+    <input id="boostTxn" placeholder="Ingiza namba ya muamala wa SMS">
+    <button class="btn btn-y" onclick="submitBoost()">✅ Nimelipa, Tuma Ombi</button>
+    <button class="btn" style="background:#e53935" onclick="closeBoost()">Ghairi</button>
+  </div>
+</div>
 
 <div id="videoBox">
   <h3>📹 Video Call na <span id="videoName">TinTon Market</span></h3>
