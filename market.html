@@ -20,12 +20,10 @@
   <button onclick="go('home')">🏠 Mwanzo</button>
   <button onclick="go('market')">🛒 Market</button>
   <button onclick="go('post')">📤 Post Bidhaa</button>
-  <button onclick="go('driver')">🚚 Dereva</button>
   <button onclick="go('library')">📚 Library</button>
-  <button onclick="go('orders')">📦 Maagizo <span class="badge" id="orderBadge">0</span></button>
+  <button onclick="go('orders')">📦 Order Zangu <span class="badge" id="orderBadge">0</span></button>
   <button onclick="location.href='index.html'">💬 Chat</button>
-  <button onclick="go('notifications')">🔔 Notifications <span class="badge" id="notifBadge">2</span></button>
-  <button onclick="go('wallet')">🪙 Wallet na Cashback</button>
+  <button onclick="go('notifications')">🔔 Notifications <span class="badge" id="notifBadge">1</span></button>
   <button onclick="go('account')">👤 Akaunti yangu</button>
   <button onclick="toggleLang()">🌐 Kiswahili / English</button>
   <button onclick="go('settings')">⚙️ Settings</button>
@@ -40,19 +38,6 @@
     <button class="btn btn-y" style="width:auto" onclick="go('market')">🛒 Anza Kununua</button>
   </div>
   <input placeholder="🔍 Tafuta bidhaa..." oninput="searchFromHome(this.value)">
-  <div class="grid">
-    <div class="tile" onclick="go('home')"><div>🏠</div>Nyumbani</div>
-    <div class="tile" onclick="go('market')"><div>🛒</div>Soko</div>
-    <div class="tile" onclick="go('post')"><div>📤</div>Weka Bidhaa</div>
-    <div class="tile" onclick="go('driver')"><div>🚚</div>Dereva</div>
-    <div class="tile" onclick="go('library')"><div>📚</div>Library</div>
-    <div class="tile" onclick="go('orders')"><div>📦</div>Maagizo</div>
-  </div>
-  <div class="card">
-    <b>🪙 Token Zangu: <span id="tokensHome">0</span></b>
-    <p class="small">Token 11,000 ni sawa na TSh 10,000. Nunua bidhaa upate cashback ya token.</p>
-    <button class="btn" onclick="go('wallet')">Fungua Wallet</button>
-  </div>
   <h2>🔥 Bidhaa Bora</h2>
   <div id="bestProducts"></div>
 </section>
@@ -71,7 +56,7 @@
       <option>Sanawari, Arusha</option>
       <option>Moshono, Arusha</option>
     </select>
-    <button class="btn btn-y" onclick="checkout()">✅ Kamilisha Agizo</button>
+    <button class="btn btn-y" onclick="checkout()">✅ Tuma Order</button>
   </div>
 </section>
 
@@ -97,20 +82,6 @@
   <button class="btn" onclick="postProduct()">📤 Chapisha Bidhaa Bure</button>
 </section>
 
-<section id="driver" class="screen">
-  <h2>🚚 Dereva</h2>
-  <div class="card">
-    <div class="product-img">🛵</div>
-    <b>Omba usafirishaji wa mzigo</b>
-    <p class="small">Dereva wa TinTon atachukua mzigo wako na kuupeleka kituoni.</p>
-    <input id="dFrom" placeholder="Mzigo unatoka wapi?">
-    <input id="dTo" placeholder="Unapelekwa wapi?">
-    <input id="dPhone" placeholder="Namba yako ya simu">
-    <button class="btn" onclick="requestDriver()">🚚 Omba Dereva</button>
-  </div>
-  <div id="driverResult"></div>
-</section>
-
 <section id="library" class="screen">
   <h2>📚 Library</h2>
   <p class="small">Bonyeza kitabu kukisoma ukurasa kwa ukurasa.</p>
@@ -130,8 +101,8 @@
 </section>
 
 <section id="orders" class="screen">
-  <h2>📦 Maagizo Yangu</h2>
-  <div id="orderList"><p class="small">Bado huna agizo. Nenda sokoni uanze kununua.</p></div>
+  <h2>📦 Order Zangu</h2>
+  <div id="orderList"><p class="small">Bado huna order. Nenda sokoni uanze kununua.</p></div>
 </section>
 
 <section id="chat" class="screen">
@@ -154,33 +125,6 @@
   <h2>🔔 Notifications</h2>
   <div id="notifList"></div>
   <button class="btn" onclick="clearNotifs()">Soma Zote</button>
-</section>
-
-<section id="wallet" class="screen">
-  <h2>🪙 Wallet na Cashback</h2>
-  <div class="card">
-    <p class="small">Token zako</p>
-    <p class="price" style="font-size:32px">🪙 <span id="tokens">0</span></p>
-    <p>Thamani yake: <b id="tokenValue">TSh 0</b></p>
-    <p class="small">Token 11,000 = TSh 10,000. Kiwango cha kuanza kutoa ni token 11,000.</p>
-    <div class="progress"><div id="tokenBar"></div></div>
-    <p class="small" id="tokenLeft"></p>
-  </div>
-  <div class="card">
-    <b>Toa pesa kwenda kwenye simu yako</b>
-    <select id="network">
-      <option>M-Pesa (Vodacom)</option>
-      <option>Tigo Pesa</option>
-      <option>Airtel Money</option>
-      <option>Halopesa</option>
-    </select>
-    <input id="withdrawPhone" type="tel" placeholder="Namba ya simu ya kupokea pesa">
-    <button class="btn btn-y" id="withdrawBtn" onclick="withdraw()">💸 Toa Pesa</button>
-  </div>
-  <div class="card">
-    <b>Jinsi cashback inavyofanya kazi</b>
-    <p class="small">Kila ununuzi unakurudishia cashback ya token. Token zikifika 11,000, bonyeza Toa Pesa, zinabadilika kuwa TSh 10,000 na kuingia kwenye akaunti ya simu yako.</p>
-  </div>
 </section>
 
 <section id="account" class="screen">
@@ -212,7 +156,7 @@
       <option>Kimandolu, Arusha</option><option>Sanawari, Arusha</option><option>Moshono, Arusha</option>
     </select></div>
   <div class="card"><b>Notifications</b>
-    <p class="small">Pokea taarifa mzigo wako ukifika kituoni.</p>
+    <p class="small">Pokea taarifa order yako ikifika.</p>
     <button class="btn" onclick="toast('Notifications zimewashwa 🔔')">Washa Notifications</button></div>
 
   <div class="card">
@@ -243,7 +187,6 @@
   <button class="on" data-nav="home" onclick="go('home')"><b>🏠</b>Nyumbani</button>
   <button data-nav="market" onclick="go('market')"><b>🛒</b>Soko</button>
   <button data-nav="post" onclick="go('post')"><b>➕</b>Weka Bidhaa</button>
-  <button data-nav="chat" onclick="location.href='index.html'"><b>💬</b>Ujumbe</button>
   <button data-nav="account" onclick="go('account')"><b>👤</b>Akaunti</button>
 </nav>
 
@@ -256,6 +199,20 @@
     <input id="boostTxn" placeholder="Ingiza namba ya muamala wa SMS">
     <button class="btn btn-y" onclick="submitBoost()">✅ Nimelipa, Tuma Ombi</button>
     <button class="btn" style="background:#e53935" onclick="closeBoost()">Ghairi</button>
+  </div>
+</div>
+
+<div id="commentBox" style="position:fixed;inset:0;background:rgba(26,5,51,.65);z-index:400;display:none;align-items:flex-end;justify-content:center">
+  <div style="background:#fff;border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:520px;max-height:80vh;display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b id="commentTitle">💬 Comments</b>
+      <span style="cursor:pointer;font-size:20px" onclick="closeComments()">✕</span>
+    </div>
+    <div id="commentList" style="overflow-y:auto;margin:12px 0;flex:1"></div>
+    <div style="display:flex;gap:8px">
+      <input id="commentInput" placeholder="Andika comment..." style="flex:1" onkeydown="if(event.key==='Enter')postComment()">
+      <button class="btn" style="width:auto" onclick="postComment()">Tuma</button>
+    </div>
   </div>
 </div>
 
