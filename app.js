@@ -1,30 +1,27 @@
 let demoProducts=[
- {name:"Simu Tecno Spark",type:"Simu",price:285000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"📱",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Simu nzuri, betri inakaa sana. Karibu dukani kwetu Kimandolu."},
- {name:"Viatu vya Kukimbia",type:"Mavazi",price:65000,region:"Arusha",area:"Sanawari",phone:"07XX XXX XXX",emoji:"👟",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Viatu vyepesi vya kukimbia na mazoezi."},
- {name:"Headphones Bluetooth",type:"Simu",price:45000,region:"Mwanza",area:"Nyamagana",phone:"07XX XXX XXX",emoji:"🎧",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Sauti safi, betri masaa 20."},
- {name:"Mkoba wa Ngozi",type:"Mavazi",price:55000,region:"Arusha",area:"Moshono",phone:"07XX XXX XXX",emoji:"👜",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Mkoba wa ngozi halisi, unadumu miaka."},
- {name:"Asali Halisi 1L",type:"Chakula",price:18000,region:"Manyara",area:"Babati",phone:"07XX XXX XXX",emoji:"🍯",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Asali halisi kutoka Babati, haijachanganywa."},
- {name:"Taa ya Sola",type:"Nyumbani",price:32000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"💡",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Taa ya sola, inawaka usiku kucha."}
+ {name:"Simu Tecno Spark",type:"Simu",price:285000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"📱",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Simu nzuri, betri inakaa sana. Karibu dukani kwetu Kimandolu.",likes:[],comments:[]},
+ {name:"Viatu vya Kukimbia",type:"Mavazi",price:65000,region:"Arusha",area:"Sanawari",phone:"07XX XXX XXX",emoji:"👟",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Viatu vyepesi vya kukimbia na mazoezi.",likes:[],comments:[]},
+ {name:"Headphones Bluetooth",type:"Simu",price:45000,region:"Mwanza",area:"Nyamagana",phone:"07XX XXX XXX",emoji:"🎧",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Sauti safi, betri masaa 20.",likes:[],comments:[]},
+ {name:"Mkoba wa Ngozi",type:"Mavazi",price:55000,region:"Arusha",area:"Moshono",phone:"07XX XXX XXX",emoji:"👜",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Mkoba wa ngozi halisi, unadumu miaka.",likes:[],comments:[]},
+ {name:"Asali Halisi 1L",type:"Chakula",price:18000,region:"Manyara",area:"Babati",phone:"07XX XXX XXX",emoji:"🍯",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Asali halisi kutoka Babati, haijachanganywa.",likes:[],comments:[]},
+ {name:"Taa ya Sola",type:"Nyumbani",price:32000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"💡",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Taa ya sola, inawaka usiku kucha.",likes:[],comments:[]}
 ];
 let products=[...demoProducts];
-let cart=[],orders=[],tokens=0,activeCat="Zote",lang="sw",uploadedPhoto="",videoStream=null,accountPhoto="";
-const MIN_WITHDRAW=11000;
-let notifs=["🎉 Karibu TinTon Market! Kituo cha Kimandolu kimefunguliwa.","🪙 Nunua leo upate cashback ya token."];
+let cart=[],orders=[],activeCat="Zote",lang="sw",uploadedPhoto="",videoStream=null,accountPhoto="";
+let saved=JSON.parse(localStorage.getItem('tintonSaved')||"[]");
+let notifs=["🎉 Karibu TinTon Market! Post bidhaa yako bure, uza bure."];
 
 let demoBooks=[
  {title:"Jinsi ya Kuuza kwenye TinTon",author:"TinTon Market",category:"Biashara",pages:[
    "Karibu kwenye TinTon Market.\n\nKuuza bidhaa yako ni rahisi. Kwanza piga picha nzuri ya bidhaa yako ukiwa na mwanga wa kutosha.",
    "Andika jina la bidhaa, aina yake, bei, mkoa ilipo, sehemu ndani ya mkoa, na namba yako ya simu.\n\nTaarifa sahihi humsaidia mteja kukuamini.",
-   "Ukishapata agizo, peleka bidhaa kwenye kituo cha TinTon kilicho karibu nawe.\n\nMteja ataikagua kwanza, akiridhika ndipo atalipa. Hivyo ndivyo tunavyolinda muuzaji na mnunuzi."]},
+   "Ukishapata order, wasiliana na mteja wako kwenye TinTon Chat na mpange kukutana au kusafirisha mzigo."]},
  {title:"Kukagua Bidhaa Kabla ya Kulipa",author:"TinTon Market",category:"Usalama",pages:[
-   "Fika kituoni ukiwa na namba yako ya agizo.\n\nMhudumu atakuletea mzigo wako.",
-   "Fungua mzigo mbele ya mhudumu na ukague bidhaa yako vizuri.\n\nUkiridhika, lipa. Usiporidhika, usilipe, na mhudumu atarekodi tatizo lako."]},
- {title:"Token na Cashback",author:"TinTon Market",category:"Pesa",pages:[
-   "Kila ununuzi unaofanya TinTon Market unakurudishia cashback ya token.\n\nToken 11,000 ni sawa na TSh 10,000.",
-   "Token zako zikifika 11,000, nenda kwenye Wallet, chagua mtandao wako wa simu, andika namba yako, kisha bonyeza Toa Pesa.\n\nPesa itaingia kwenye akaunti ya simu yako."]},
+   "Kutana na muuzaji sehemu yenye watu wengi.\n\nKagua bidhaa yako vizuri kabla ya kulipa.",
+   "Ukiridhika, lipa. Usiporidhika, usilipe. Usitume pesa kwa mtu usiyemjua kabla hujaiona bidhaa."]},
  {title:"Usalama wa Mzigo Wako",author:"TinTon Market",category:"Usalama",pages:[
-   "Kila mzigo una lebo na namba ya agizo.\n\nMhudumu wa kituo ana kitambulisho rasmi cha TinTon Market.",
-   "Usimpe mtu pesa nje ya kituo.\n\nMalipo yote yafanyike kituoni baada ya kukagua bidhaa."]}
+   "Andika jina, namba ya simu na mkoa wa mpokeaji kwa uwazi kwenye mzigo.",
+   "Usimpe mtu pesa nje ya makubaliano yenu. Malipo yafanyike baada ya kukagua bidhaa."]}
 ];
 let books=[...demoBooks];
 let currentBook=null,currentPage=0,draftPages=[];
@@ -51,6 +48,7 @@ function normPhone(p){
 function cardHTML(p,i){
  let visual=p.photo?`<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover">`:`<div style="font-size:90px;text-align:center;padding:40px">${p.emoji}</div>`;
  let boosted=p.boostedUntil&&p.boostedUntil>Date.now();
+ let isSaved=saved.includes(p.id||p.name);
  return `<div class="card" style="margin:0 0 14px;padding:0;overflow:hidden;text-align:left">
   <div style="display:flex;gap:10px;align-items:center;padding:12px">
     <img src="${p.sellerPhoto||'logo.svg'}" style="width:44px;height:44px;border-radius:50%;object-fit:cover">
@@ -58,18 +56,76 @@ function cardHTML(p,i){
     <div class="small">📍 ${p.area}, ${p.region} ${boosted?'| 🚀 Imeboostwa':''}</div></div>
   </div>
   <p style="padding:0 12px;margin:0 0 10px">${p.desc||p.name}</p>
-  <div style="position:relative;height:320px;background:#f3f3f3">${visual}
-    <span style="position:absolute;left:12px;bottom:12px;background:#00a651;color:#fff;padding:6px 12px;border-radius:999px;font-weight:bold">${money(p.price)}</span>
+  <div style="position:relative;height:320px;background:#f3efff">${visual}
+    <span style="position:absolute;left:12px;bottom:12px;background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;padding:6px 12px;border-radius:999px;font-weight:bold">${money(p.price)}</span>
   </div>
   <div style="padding:12px"><b>${p.name}</b>
+    <div class="small" style="margin-top:6px">❤️ ${(p.likes||[]).length} &nbsp; 💬 ${(p.comments||[]).length} comments</div>
     <div style="display:flex;gap:8px;margin-top:10px">
-      <button class="btn" onclick="toast('❤️ Umeipenda bidhaa hii')">❤️ Like</button>
-      <button class="btn" onclick="chatSeller(${i})">💬 Comment</button>
-      <button class="btn btn-y" onclick="addCart(${i})">🛒 Nunua</button>
+      <button class="btn" onclick="toggleLike(${i})">❤️ Like</button>
+      <button class="btn" onclick="openComments(${i})">💬 Comment</button>
+      <button class="btn" onclick="shareProduct(${i})">↗️ Share</button>
+      <button class="btn" onclick="saveProduct(${i})">${isSaved?'🔖 Saved':'🔖 Save'}</button>
     </div>
+    <button class="btn btn-y" onclick="addCart(${i})">🛒 Order Bidhaa</button>
     <button class="btn" style="background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff" onclick="openBoost(${i})">🚀 Boost Bidhaa - TSh 10,000 / Siku 5</button>
     <button class="btn" onclick="callSeller(${i})">📞 Mpigie Muuzaji</button>
   </div></div>`;
+}
+async function toggleLike(i){
+ let p=products[i];
+ if(!auth.currentUser)await auth.signInAnonymously();
+ let uid=auth.currentUser.uid;
+ p.likes=p.likes||[];
+ if(p.likes.includes(uid))p.likes=p.likes.filter(x=>x!==uid);
+ else p.likes.push(uid);
+ renderProducts();
+ if(p.id)db.collection('products').doc(p.id).update({likes:p.likes});
+}
+let commentIndex=null;
+function openComments(i){
+ commentIndex=i;
+ let p=products[i];
+ document.getElementById('commentTitle').textContent='💬 Comments ('+(p.comments||[]).length+') - '+p.name;
+ renderComments();
+ document.getElementById('commentBox').style.display='flex';
+}
+function closeComments(){document.getElementById('commentBox').style.display='none'}
+function renderComments(){
+ let list=products[commentIndex].comments||[];
+ document.getElementById('commentList').innerHTML=list.length?
+  list.map(c=>`<div style="display:flex;gap:8px;margin-bottom:12px">
+    <img src="${c.photo||'logo.svg'}" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+    <div style="background:#f3efff;border-radius:14px;padding:8px 12px">
+    <b>${c.name}</b><div>${c.text}</div></div></div>`).join("")
+  :'<p class="small">Bado hakuna comment. Kuwa wa kwanza kucomment.</p>';
+}
+async function postComment(){
+ let text=document.getElementById('commentInput').value.trim();
+ if(!text)return;
+ let p=products[commentIndex];
+ p.comments=p.comments||[];
+ p.comments.push({
+   name:document.getElementById('accName').textContent||'Mtumiaji wa TinTon',
+   photo:accountPhoto||'',text:text,at:Date.now()
+ });
+ document.getElementById('commentInput').value="";
+ renderComments();renderProducts();
+ document.getElementById('commentTitle').textContent='💬 Comments ('+p.comments.length+') - '+p.name;
+ if(p.id)db.collection('products').doc(p.id).update({comments:p.comments});
+}
+function shareProduct(i){
+ let p=products[i];
+ let text=p.name+" - "+money(p.price)+" ("+p.area+", "+p.region+") kwenye TinTon Market: "+location.href;
+ if(navigator.share)navigator.share({title:p.name,text:text,url:location.href});
+ else{navigator.clipboard.writeText(text);toast("🔗 Link imenakiliwa, mtumie rafiki yako")}
+}
+function saveProduct(i){
+ let key=products[i].id||products[i].name;
+ if(saved.includes(key)){saved=saved.filter(x=>x!==key);toast("🔖 Imeondolewa kwenye Saved")}
+ else{saved.push(key);toast("🔖 Bidhaa imehifadhiwa")}
+ localStorage.setItem('tintonSaved',JSON.stringify(saved));
+ renderProducts();
 }
 let boostIndex=null;
 function openBoost(i){
@@ -119,7 +175,7 @@ function renderProducts(){
  list.sort((a,b)=>((b.p.boostedUntil||0)>Date.now())-((a.p.boostedUntil||0)>Date.now()));
  document.getElementById('products').innerHTML=list.length?
   list.map(x=>cardHTML(x.p,x.i)).join(""):'<p class="small">Hakuna bidhaa iliyopatikana.</p>';
- let best=[...products].sort((a,b)=>((b.boostedUntil||0)>Date.now())-((a.boostedUntil||0)>Date.now())).slice(0,4);
+ let best=[...products].sort((a,b)=>((b.boostedUntil||0)>Date.now())-((a.boostedUntil||0)>Date.now()));
  document.getElementById('bestProducts').innerHTML=best.map(p=>cardHTML(p,products.indexOf(p))).join("");
 }
 function renderChips(){
@@ -128,7 +184,7 @@ function renderChips(){
   `<button class="chip ${c===activeCat?'on':''}" onclick="activeCat='${c}';renderChips();renderProducts()">${c}</button>`).join("");
 }
 function searchFromHome(v){document.getElementById('search').value=v;go('market');renderProducts()}
-function addCart(i){cart.push(products[i]);updateCart();toast("✅ "+products[i].name+" imewekwa kikapuni")}
+function addCart(i){cart.push(products[i]);updateCart();toast("✅ Order ya "+products[i].name+" imewekwa kikapuni")}
 function updateCart(){
  document.getElementById('cartCount').textContent=cart.length;
  document.getElementById('cartTotal').textContent=money(cart.reduce((s,p)=>s+p.price,0));
@@ -136,24 +192,22 @@ function updateCart(){
 function checkout(){
  if(!cart.length){toast("🧺 Kikapu chako ni tupu");return}
  let total=cart.reduce((s,p)=>s+p.price,0);
- let earned=Math.round(total*0.02*1.1);
- tokens+=earned;
  orders.unshift({items:cart.map(p=>p.name).join(", "),total,
-  station:document.getElementById('station').value,status:"Inasafirishwa 🚚"});
- cart=[];updateCart();renderOrders();updateWallet();
- notifs.unshift("📦 Agizo lako limepokelewa. Tutakujulisha likifika "+orders[0].station+".");
+  station:document.getElementById('station').value,status:"Order imepokelewa 📦"});
+ cart=[];updateCart();renderOrders();
+ notifs.unshift("📦 Order yako imepokelewa. Muuzaji atawasiliana nawe.");
  renderNotifs();
- toast("🎉 Agizo limekamilika! Cashback: token "+earned.toLocaleString());
+ toast("🎉 Order yako imetumwa!");
  go('orders');
 }
 function renderOrders(){
  document.getElementById('orderBadge').textContent=orders.length;
  document.getElementById('orderList').innerHTML=orders.length?
-  orders.map((o,i)=>`<div class="card"><b>Agizo #${orders.length-i}</b>
+  orders.map((o,i)=>`<div class="card"><b>Order #${orders.length-i}</b>
    <p class="small">${o.items}</p><p class="price">${money(o.total)}</p>
    <p class="small">📍 Kituo: ${o.station}<br>Hali: ${o.status}</p>
    <button class="btn" onclick="orders[${i}].status='Imekamilika ✅';renderOrders();toast('Asante 🙏')">✅ Nimepokea na Kukagua</button></div>`).join("")
-  :'<p class="small">Bado huna agizo.</p>';
+  :'<p class="small">Bado huna order.</p>';
 }
 
 function previewPhoto(input){
@@ -181,6 +235,7 @@ async function postProduct(){
  if(!uploadedPhoto){toast("🖼️ Pakia picha kutoka Gallery au Camera kwanza");return}
  if(!name||!type||!price||!region||!area||!phone){toast("⚠️ Jaza sehemu zote: jina, aina, bei, mkoa, sehemu na namba ya simu");return}
  if(normPhone(phone).length!==10){toast("⚠️ Andika namba halisi ya simu, mfano 0712345678. Ndiyo itakayotumika kwenye Chat");return}
+ if(price>=10000000&&!confirm("Una uhakika bei ni "+money(price)+"?"))return;
  toast("⏳ Inapakia bidhaa mtandaoni...");
  try{
    if(!auth.currentUser)await auth.signInAnonymously();
@@ -192,7 +247,7 @@ async function postProduct(){
      sellerName:document.getElementById('accName').textContent||"Muuzaji wa TinTon",
      sellerPhoto:accountPhoto||"",
      sellerId:auth.currentUser.uid,
-     boostedUntil:0,
+     boostedUntil:0,likes:[],comments:[],
      createdAt:firebase.firestore.FieldValue.serverTimestamp()
    });
    uploadedPhoto="";
@@ -205,13 +260,6 @@ async function postProduct(){
    console.error(err);
    toast("⚠️ Imeshindwa kupakia. Angalia intaneti kisha jaribu tena");
  }
-}
-
-function requestDriver(){
- if(!dFrom.value.trim()||!dTo.value.trim()){toast("⚠️ Jaza mzigo unatoka wapi na unapelekwa wapi");return}
- driverResult.innerHTML=`<div class="card"><b>✅ Ombi limepokelewa</b>
-  <p class="small">Kutoka: ${dFrom.value}<br>Kwenda: ${dTo.value}<br>Dereva wa TinTon atakupigia simu.</p></div>`;
- notifs.unshift("🚚 Ombi lako la dereva limepokelewa.");renderNotifs();
 }
 
 function renderArticles(){
@@ -345,29 +393,6 @@ function renderNotifs(){
 }
 function clearNotifs(){notifs=[];renderNotifs();toast("🔔 Taarifa zote zimesomwa")}
 
-function updateWallet(){
- document.getElementById('tokens').textContent=tokens.toLocaleString();
- document.getElementById('tokensHome').textContent=tokens.toLocaleString();
- document.getElementById('tokenValue').textContent=money(tokens/1.1);
- document.getElementById('tokenBar').style.width=Math.min(100,tokens/MIN_WITHDRAW*100)+"%";
- let left=MIN_WITHDRAW-tokens;
- document.getElementById('tokenLeft').textContent=left>0?
-  "Zimebaki token "+left.toLocaleString()+" kufikia kiwango cha kutoa.":
-  "✅ Umefikia kiwango. Unaweza kutoa pesa sasa.";
- document.getElementById('withdrawBtn').disabled=tokens<MIN_WITHDRAW;
-}
-function withdraw(){
- let phone=document.getElementById('withdrawPhone').value.trim();
- if(tokens<MIN_WITHDRAW){toast("🪙 Token hazijafika 11,000");return}
- if(!phone){toast("📞 Andika namba ya simu ya kupokea pesa");return}
- let amount=Math.floor(tokens/1.1);
- let network=document.getElementById('network').value;
- tokens=0;updateWallet();
- notifs.unshift("💸 "+money(amount)+" imetumwa kwenda "+network+" namba "+phone+".");
- renderNotifs();
- toast("🎉 "+money(amount)+" inaingia kwenye "+network+" yako: "+phone);
-}
-
 function pickAccountPhoto(input){
  let file=input.files[0];if(!file)return;
  let reader=new FileReader();
@@ -430,7 +455,7 @@ async function loadAccount(){
 }
 function toggleLang(){lang=lang==="sw"?"en":"sw";toast(lang==="sw"?"🌐 Lugha: Kiswahili":"🌐 Language: English")}
 
-renderChips();renderProducts();renderArticles();renderDraftPages();renderNotifs();updateWallet();
+renderChips();renderProducts();renderArticles();renderDraftPages();renderNotifs();
 
 auth.signInAnonymously().then(()=>{
  loadAccount();
