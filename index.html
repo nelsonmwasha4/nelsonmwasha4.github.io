@@ -94,9 +94,12 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
 .codeBox b{font-size:28px;letter-spacing:2px;color:#7b2ff7}
 .removeBtn{background:#ffe3f1;color:#c2186b;border:none;border-radius:999px;padding:9px 13px;font-weight:bold;cursor:pointer;flex-shrink:0}
 #freeBanner{display:none;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;text-align:center;font-weight:bold;padding:13px;border-radius:999px;margin-bottom:14px}
+#announcement{display:none;background:linear-gradient(135deg,#7b2ff7,#ff2e88);color:#fff;text-align:center;font-weight:bold;padding:13px;border-radius:16px;margin-bottom:14px}
 #bannedScreen{position:fixed;inset:0;background:#16051f;color:#fff;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 #deleteBox{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;display:none;align-items:center;justify-content:center;padding:20px}
 #deleteBox .card{width:100%;max-width:340px;text-align:center}
+#libraryBox{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:none;align-items:flex-end;justify-content:center}
+#libraryBox>div{background:#fff;border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:560px;max-height:85vh;overflow-y:auto}
 </style>
 </head>
 <body>
@@ -132,6 +135,7 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
     <button id="tabPrivate" onclick="showTab('private')">🔒 Private</button>
     <button id="tabProfile" onclick="showTab('profile')">👤 Profile</button>
   </div>
+  <div id="announcement"></div>
   <div id="freeBanner">🎉 Leo kila kitu ni BURE! Gifts, voice, status na calls.</div>
   <button class="btn" style="margin:0 0 14px;background:#fff;color:#7b2ff7;border:2px solid #ffd3e8" onclick="tumaFeedback()">💬 Feedback: Tuambie maoni yako</button>
 
@@ -160,9 +164,17 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
     <button class="btn" onclick="saveProfile()">💾 Hifadhi Profile</button>
     <button class="btn" style="background:#fff;color:#7b2ff7;border:2px solid #ffd3e8" onclick="badiliLugha()">🌐 Lugha / Language: Kiswahili</button>
     <button class="btn" id="soundBtn" style="background:#fff;color:#7b2ff7;border:2px solid #ffd3e8" onclick="badiliSauti()">🔊 Sauti: Imewashwa</button>
+    <div class="card" style="box-shadow:none;border:2px solid #ffd3e8;margin-top:16px">
+      <b>🟣 Maana ya rangi za online</b>
+      <p class="small">⚫ Nyeusi: hayuko online kabisa<br>🟢 Kijani: yuko online, lakini hayuko ndani ya TinTon<br>🟣 Purple: yuko online na yuko ndani ya TinTon sasa hivi</p>
+    </div>
   </div>
 
   <div id="friendsArea" class="hidden">
+    <h3 class="sec" style="margin-top:0">🌍 Group za Public</h3>
+    <div class="listBox" id="publicGroupList"></div>
+    <p class="small" style="text-align:center">Jiunge bure, kutana na watu wapya, share mawazo na connection. Link haziruhusiwi huko.</p>
+    <h3 class="sec">👥 Watu wa TinTon</h3>
     <input id="searchBox" placeholder="🔍 Tafuta rafiki kwa jina au mkoa..." oninput="renderPeople()">
     <div class="listBox" id="peopleList"></div>
     <p class="small" style="text-align:center" id="peopleNote">Inapakia marafiki...</p>
@@ -215,6 +227,7 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
     <button class="back" onclick="closeChat()">⬅ Rudi</button>
     <img id="chatPhoto" src="logo.svg" alt="">
     <div style="flex:1;min-width:0"><b id="chatName"></b><small id="chatPlace"></small></div>
+    <button class="callBtn" id="libraryBtn" onclick="funguaLibrary()" title="Library" style="display:none">📚</button>
     <button class="callBtn" id="reportBtn" onclick="reportMtu()" title="Report">🚩</button>
     <button class="callBtn" id="audioCallBtn" onclick="startCall(false)" title="Audio call">📞</button>
     <button class="callBtn" id="videoCallBtn" onclick="startCall(true)" title="Video call">📹</button>
@@ -243,6 +256,25 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
   <p class="small hidden" id="channelNote" style="text-align:center;padding:14px;background:#fff;margin:0">📢 Mmiliki wa channel tu ndiye anayepost hapa.</p>
 </div>
 
+<div id="libraryBox">
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b id="libraryTitle">📚 Library</b>
+      <span style="cursor:pointer;font-size:20px" onclick="fungaLibrary()">✕</span>
+    </div>
+    <p class="small">Vitabu hivi vinapakiwa na mmiliki wa TinTon tu.</p>
+    <div id="libraryList"></div>
+    <div id="bookReader" class="hidden">
+      <h3 id="bookTitle"></h3>
+      <p id="bookPage" style="white-space:pre-line;line-height:1.8"></p>
+      <div style="display:flex;gap:10px">
+        <button class="btn" onclick="badiliUkurasa(-1)">⬅️ Nyuma</button>
+        <button class="btn" onclick="badiliUkurasa(1)">Mbele ➡️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="statusViewer" onclick="fungaStatus()">
   <p id="statusViewerName" style="font-weight:bold"></p>
   <img id="statusViewerImg" class="hidden" alt="">
@@ -264,103 +296,39 @@ h3.sec{margin:18px 0 10px;color:#7b2ff7}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-/* ---------- LUGHA / LANGUAGE ---------- */
 let lugha=localStorage.getItem("tintonLugha")||"sw";
 const EN=[
 ["Akaunti yako imefungiwa","Your account has been banned"],
-["Kama unaona umefungiwa kimakosa, wasiliana na Admin wa TinTon.","If you believe this is a mistake, contact the TinTon Admin."],
-["Sababu: ","Reason: "],["Kuvunja sheria za app","Breaking the app rules"],
-["Futa ujumbe?","Delete message?"],["Futa kwangu tu","Delete for me only"],
-["Futa kwa wote","Delete for everyone"],["Ghairi","Cancel"],
-["Inaunganisha...","Connecting..."],["TANGAZO","AD"],
+["Sababu: ","Reason: "],["Futa ujumbe?","Delete message?"],
+["Futa kwangu tu","Delete for me only"],["Futa kwa wote","Delete for everyone"],
+["Ghairi","Cancel"],["Inaunganisha...","Connecting..."],["TANGAZO","AD"],
 ["Nafasi ya Tangazo","Advertisement Space"],
-["Tangazo lako linaweza kuonekana hapa. Wasiliana na TinTon.","Your ad can appear here. Contact TinTon."],
 ["Leo kila kitu ni BURE! Gifts, voice, status na calls.","Everything is FREE today! Gifts, voice, status and calls."],
 ["Feedback: Tuambie maoni yako","Feedback: Tell us what you think"],
-["Profile Yangu","My Profile"],["Jaza taarifa zako ili marafiki wakuone.","Fill in your details so friends can see you."],
-["Gusa hapa kupakia picha kutoka Gallery","Tap here to upload a photo from your Gallery"],
-["Code yako ya Private","Your Private Code"],["Inatengenezwa...","Generating..."],
-["Mpe code hii mtu unayetaka akuingize kwenye Private yake. Usimpe mtu usiyemtaka.","Give this code to someone you want to add you to their Private. Do not give it to anyone you do not trust."],
+["Profile Yangu","My Profile"],["Code yako ya Private","Your Private Code"],
 ["Coin za kijani","Green coins"],["Jina lako","Your name"],
-["Nchi yako. Mfano: Tanzania","Your country. Example: Tanzania"],
-["Mkoa wako. Mfano: Kilimanjaro","Your region. Example: Kilimanjaro"],
-["Hifadhi Profile","Save Profile"],["Lugha / Language: Kiswahili","Language / Lugha: English"],
-["Sauti: Imewashwa","Sound: On"],["Sauti: Imezimwa","Sound: Off"],
+["Hifadhi Profile","Save Profile"],["Sauti: Imewashwa","Sound: On"],
+["Sauti: Imezimwa","Sound: Off"],["Group za Public","Public Groups"],
+["Jiunge bure, kutana na watu wapya, share mawazo na connection. Link haziruhusiwi huko.","Join free, meet new people, share ideas and connections. Links are not allowed there."],
+["Watu wa TinTon","People on TinTon"],
 ["Tafuta rafiki kwa jina au mkoa...","Search for a friend by name or region..."],
 ["Inapakia marafiki...","Loading friends..."],["Maneno","Text"],["Picha","Photo"],
-["Ingiza Code ya Rafiki","Enter a Friend's Code"],
-["Mwambie rafiki yako akupe code yake ya Private, iandike hapa, ataonekana kwenye Private yako.","Ask your friend for their Private code, enter it here, and they will appear in your Private."],
-["Mfano: TT-483921","Example: TT-483921"],["Mwingize Private","Add to Private"],
+["Ingiza Code ya Rafiki","Enter a Friend's Code"],["Mwingize Private","Add to Private"],
 ["Private Friends Wangu","My Private Friends"],["Unda group jipya","Create a new group"],
-["Jina la group","Group name"],["Chagua private friends wa kuingia:","Choose private friends to add:"],
-["Unda Group","Create Group"],["Unda channel yako","Create your channel"],
-["Jina la channel. Mfano: TinTon Habari","Channel name. Example: TinTon News"],
-["Unda Channel","Create Channel"],["Rudi","Back"],
-["Chagua gift ya kumtumia","Choose a gift to send"],["Gari","Car"],["Nyumba","House"],
-["Andika ujumbe...","Write a message..."],["Tuma gift","Send a gift"],
+["Jina la group","Group name"],["Unda Group","Create Group"],
+["Unda channel yako","Create your channel"],["Unda Channel","Create Channel"],
+["Rudi","Back"],["Chagua gift ya kumtumia","Choose a gift to send"],
+["Gari","Car"],["Nyumba","House"],["Andika ujumbe...","Write a message..."],
 ["Mmiliki wa channel tu ndiye anayepost hapa.","Only the channel owner can post here."],
+["Vitabu hivi vinapakiwa na mmiliki wa TinTon tu.","These books are uploaded by the TinTon owner only."],
 ["Gusa popote kufunga","Tap anywhere to close"],["Jibu","Answer"],["Kataa","Reject"],
-["Kata Simu","End Call"],["Market: Matengenezo","Market: Maintenance"],
-["TinTon Market inafanyiwa matengenezo kwa sasa. Rudi baadaye kidogo.","TinTon Market is under maintenance right now. Please come back later."],
-["BURE","FREE"],["Gifts kuanzia coin","Gifts from"],["Voice coin","Voice"],
-["Status coin","Status"],["Audio coin","Audio"],["Video coin","Video"],
-["kwa dakika 4","per 4 minutes"],["/ dakika 4","/ 4 minutes"],
-["Status yangu","My status"],["Mimi","Me"],["Wanachama","Members"],
-["Wafuasi","Followers"],["Yako","Yours"],["Acha","Unfollow"],
-["Bado huna private friend","You have no private friends yet"],
-["Mwambie rafiki yako akupe code yake, iingize hapo juu.","Ask your friend for their code and enter it above."],
-["Ongeza private friends kwanza ndipo uunde group.","Add private friends first, then create a group."],
-["Bado huna group","You have no groups yet"],["Unda group lako hapo chini.","Create your group below."],
-["Bado hakuna channel","There are no channels yet"],["Unda channel yako hapo chini.","Create your channel below."],
-["Hawa ni watu wote wenye TinTon. Gusa jina kuchati.","These are all the people on TinTon. Tap a name to chat."],
-["Bado hakuna marafiki waliojisajili. Mtumie mtu link ya TinTon ajisajili, ataonekana hapa.","No friends have registered yet. Send someone the TinTon link to register, and they will appear here."],
-["Hitilafu: ","Error: "],["Ujumbe huu umefutwa","This message was deleted"],
-["Mtoe","Remove"],["coin ","coins "],
-["Jaza profile yako kwanza.","Fill in your profile first."],
-["Coin zako hazitoshi. Unahitaji coin ","You do not have enough coins. You need "],
-[", una ",", you have "],["Imeshindikana: ","Failed: "],
-["Code yako ni ","Your code is "],[". Imecopyiwa, mtumie rafiki yako.",". It has been copied, send it to your friend."],
-["Andika maoni yako kuhusu TinTon:","Write your feedback about TinTon:"],
-["Asante! Maoni yako yamepokelewa.","Thank you! Your feedback has been received."],
-["Kwa nini unamreport ","Why are you reporting "],["? Andika sababu:","? Write the reason:"],
-["Report yako imepokelewa. Asante kwa kutusaidia kuweka TinTon salama.","Your report has been received. Thank you for helping keep TinTon safe."],
-["Andika code ya rafiki yako.","Enter your friend's code."],
-["Hiyo ni code yako mwenyewe.","That is your own code."],
-["Code hiyo haipo. Hakikisha umeiandika sawa.","That code does not exist. Make sure you typed it correctly."],
-[" tayari yuko kwenye Private yako."," is already in your Private."],
-[" ameongezwa kwenye Private yako."," has been added to your Private."],
-["Umtoe ","Remove "],[" kwenye Private yako? Hataona status zako tena."," from your Private? They will no longer see your status."],
-["Kuweka status ni ","Posting a status costs "],["Kuweka status ya video ni ","Posting a video status costs "],
-["Kuweka status ya picha ni ","Posting a photo status costs "],
-[". Iendelee?",". Continue?"],[" Iendelee?"," Continue?"],
-["Status yako imewekwa, itaonekana masaa 24 kwa private friends wako.","Your status has been posted. It will be visible to your private friends for 24 hours."],
-["Andika status yako:","Write your status:"],
-["Video ya status mwisho ni dakika 1. Yako ni sekunde ","A status video can be at most 1 minute. Yours is "],
-[". Ikate kwanza."," seconds. Trim it first."],
-["Video inapakiwa, subiri kidogo...","Uploading video, please wait..."],
-["Picha inapakiwa, subiri kidogo...","Uploading photo, please wait..."],
-["Status yako ya video imewekwa, itaonekana masaa 24.","Your video status has been posted. It will be visible for 24 hours."],
-["Status yako ya picha imewekwa, itaonekana masaa 24.","Your photo status has been posted. It will be visible for 24 hours."],
-["Imeshindikana kupakia video: ","Failed to upload video: "],
-["Imeshindikana kupakia picha: ","Failed to upload photo: "],
-["Video hiyo haikusomeka. Jaribu nyingine.","That video could not be read. Try another one."],
-["Andika jina la group.","Enter a group name."],
-["Chagua angalau private friend mmoja.","Choose at least one private friend."],
-["Group limeundwa.","Group created."],["Imeshindikana kuunda group: ","Failed to create group: "],
-["Andika jina la channel.","Enter a channel name."],["Channel imeundwa.","Channel created."],
-["Imeshindikana kuunda channel: ","Failed to create channel: "],
-["Tafadhali jaza jina, nchi na mkoa wako.","Please fill in your name, country and region."],
-["Imeshindikana kuhifadhi: ","Failed to save: "],
-["Imeshindikana kufuta: ","Failed to delete: "],
-["Utume gift ya ","Send a "],[" kwa "," gift for "],["?","?"],
-["Voice message ni coin ","A voice message costs "],[". Coin zako hazitoshi."," coins. You do not have enough coins."],
-["Ruhusu microphone kwanza.","Please allow the microphone first."],
-["Voice ni ndefu sana, rekodi fupi zaidi.","The voice message is too long, record a shorter one."],
-["Mnaongea","Connected"],["Inaita ","Calling "],
-["Ruhusu camera na microphone kwanza.","Please allow the camera and microphone first."],
-["Coin zimeisha, simu inakatwa.","You are out of coins, the call is ending."],
-[" call ni "," call costs "],[" anakupigia "," is calling you "],
-["Rafiki","Friend"],["Upload imeshindikana","Upload failed"]
+["Kata Simu","End Call"],["Wanachama","Members"],["Wafuasi","Followers"],
+["Jiunge Bure","Join Free"],["Fungua","Open"],["BURE","FREE"],
+["Ujumbe huu umefutwa","This message was deleted"],
+["Maana ya rangi za online","Meaning of the online colours"],
+["Nyeusi: hayuko online kabisa","Black: completely offline"],
+["Kijani: yuko online, lakini hayuko ndani ya TinTon","Green: online, but not inside TinTon"],
+["Purple: yuko online na yuko ndani ya TinTon sasa hivi","Purple: online and inside TinTon right now"]
 ];
 function tafsiri(s){
   if(lugha!=="en"||typeof s!=="string")return s;
@@ -381,7 +349,6 @@ function tumiaLugha(){
   while(walker.nextNode())nodes.push(walker.currentNode);
   nodes.forEach(n=>{const v=tafsiri(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;});
   document.querySelectorAll("[placeholder]").forEach(el=>{el.placeholder=tafsiri(el.placeholder);});
-  document.querySelectorAll("[title]").forEach(el=>{el.title=tafsiri(el.title);});
 }
 const _alert=window.alert,_confirm=window.confirm,_prompt=window.prompt;
 window.alert=m=>_alert(tafsiri(String(m)));
@@ -393,7 +360,6 @@ new MutationObserver(()=>{
   lughaInafanya=true;
   setTimeout(()=>{tumiaLugha();lughaInafanya=false;},30);
 }).observe(document.body,{childList:true,subtree:true,characterData:true});
-/* ---------- MWISHO LUGHA ---------- */
 
 firebase.initializeApp({
   apiKey:"AIzaSyBGbaxQDmo_2eKlVt1rXssRcSwZgJs-qr4",
@@ -409,6 +375,7 @@ let heartbeatStarted=false,recorder=null,recordChunks=[],recordStream=null;
 let pc=null,localStream=null,currentCallId=null,incomingCall=null,unsubCall=null,unsubCand=null;
 let callChargeTimer=null,callIsVideo=false;
 let privateIds=[],statuses=[],groups=[],channels=[];
+let publicGroups=[],currentPublicGroup=null,libraryBooks=[],currentBook=null,currentBookPage=0;
 let marketOpen=true,freeMode=false;
 let BEI={voice:2,audio:2,video:3,status:1};
 const GIFTS={
@@ -419,9 +386,7 @@ const GIFTS={
   car:{icon:"🚗",name:"Gari",price:50},
   house:{icon:"🏠",name:"Nyumba",price:100}
 };
-function beiText(amount){
-  return (freeMode||amount===0)?"BURE":"coin "+amount;
-}
+function beiText(amount){return (freeMode||amount===0)?"BURE":"coin "+amount;}
 function onyeshaBei(){
   document.getElementById("priceApple").textContent=freeMode?"BURE":"★ "+GIFTS.apple.price;
   document.getElementById("priceRose").textContent=freeMode?"BURE":"★ "+GIFTS.rose.price;
@@ -439,23 +404,16 @@ function onyeshaBei(){
      "<br>📞 Audio coin "+BEI.audio+" / dakika 4 • 📹 Video coin "+BEI.video+" / dakika 4";
   tumiaLugha();
 }
-
-/* ---------- CLOUDINARY ---------- */
 async function pakiaCloudinary(file){
   const form=new FormData();
   form.append("file",file);
   form.append("upload_preset","TinTon-status");
   form.append("tags","tinton-status");
-  const res=await fetch("https://api.cloudinary.com/v1_1/dypnlt7s/auto/upload",{
-    method:"POST",body:form
-  });
+  const res=await fetch("https://api.cloudinary.com/v1_1/dypnlt7s/auto/upload",{method:"POST",body:form});
   const data=await res.json();
   if(!data.secure_url)throw new Error((data.error&&data.error.message)||"Upload imeshindikana");
   return data;
 }
-/* ---------- MWISHO CLOUDINARY ---------- */
-
-/* ---------- SAUTI ---------- */
 let sautiImewashwa=localStorage.getItem("tintonSauti")!=="off";
 let audioCtx=null,ringTimer=null;
 function onyeshaSautiBtn(){
@@ -469,9 +427,7 @@ function badiliSauti(){
   if(sautiImewashwa)sautiYaUjumbe();
 }
 function andaaSauti(){
-  if(!audioCtx){
-    try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
-  }
+  if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
   if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
 }
 document.addEventListener("click",andaaSauti);
@@ -486,14 +442,10 @@ function beep(freq,muda,kuchelewa){
   osc.connect(gain); gain.connect(audioCtx.destination);
   osc.start(t); osc.stop(t+muda);
 }
-function sautiYaUjumbe(){
-  beep(880,0.15,0); beep(1320,0.2,0.13);
-  if(navigator.vibrate)navigator.vibrate(120);
-}
+function sautiYaUjumbe(){beep(880,0.15,0);beep(1320,0.2,0.13);if(navigator.vibrate)navigator.vibrate(120);}
 function anzaMlio(){
   simamishaMlio();
-  const lia=()=>{beep(1046,0.35,0);beep(1046,0.35,0.45);
-    if(navigator.vibrate)navigator.vibrate([400,200,400]);};
+  const lia=()=>{beep(1046,0.35,0);beep(1046,0.35,0.45);if(navigator.vibrate)navigator.vibrate([400,200,400]);};
   lia(); ringTimer=setInterval(lia,2000);
 }
 function simamishaMlio(){
@@ -502,9 +454,7 @@ function simamishaMlio(){
   if(navigator.vibrate)navigator.vibrate(0);
 }
 onyeshaSautiBtn();
-/* ---------- MWISHO SAUTI ---------- */
 
-/* ---------- ADMIN: MARKET, BEI NA BURE ---------- */
 db.collection("settings").doc("app").onSnapshot(doc=>{
   const data=doc.exists?doc.data():{};
   marketOpen=data.marketOpen!==false;
@@ -523,14 +473,15 @@ db.collection("settings").doc("app").onSnapshot(doc=>{
   const btn=document.getElementById("marketBtn");
   btn.style.opacity=marketOpen?"1":"0.55";
   btn.textContent=marketOpen?"🛒 TinTon Market":"🛠️ Market: Matengenezo";
+  const tangazo=document.getElementById("announcement");
+  tangazo.style.display=data.announcement?"block":"none";
+  tangazo.textContent=data.announcement?"📢 "+data.announcement:"";
   onyeshaBei();
 });
 function funguaMarket(){
   if(marketOpen)location.href="market.html";
   else alert("🛠️ TinTon Market inafanyiwa matengenezo kwa sasa. Rudi baadaye kidogo.");
 }
-/* ---------- MWISHO ---------- */
-
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function showAds(){
   const inChat=document.getElementById("chatScreen").style.display==="flex";
@@ -552,8 +503,7 @@ function angaliaKufungiwa(data){
   if(data&&data.banned){
     document.getElementById("bannedReason").textContent="Sababu: "+(data.bannedReason||"Kuvunja sheria za app");
     document.getElementById("bannedScreen").style.display="flex";
-    simamishaMlio();
-    tumiaLugha();
+    simamishaMlio(); tumiaLugha();
     return true;
   }
   document.getElementById("bannedScreen").style.display="none";
@@ -615,8 +565,7 @@ async function tumaFeedback(){
   const text=prompt("💬 Andika maoni yako kuhusu TinTon:");
   if(!text||!text.trim())return;
   await db.collection("feedback").add({
-    uid:myUid,name:(myProfile&&myProfile.name)||"Mgeni",text:text.trim(),
-    createdMs:Date.now()});
+    uid:myUid,name:(myProfile&&myProfile.name)||"Mgeni",text:text.trim(),createdMs:Date.now()});
   alert("Asante! Maoni yako yamepokelewa. 💗");
 }
 async function reportMtu(){
@@ -629,6 +578,16 @@ async function reportMtu(){
     reason:sababu.trim(),createdMs:Date.now()});
   alert("Report yako imepokelewa. Asante kwa kutusaidia kuweka TinTon salama.");
 }
+async function ripotiUjumbe(senderId,senderName){
+  const sababu=prompt("🚩 Kwa nini unamripoti "+senderName+"? Andika sababu:");
+  if(!sababu||!sababu.trim())return;
+  await db.collection("reports").add({
+    reporterId:myUid,reporterName:myProfile.name,
+    reportedId:senderId,reportedUid:senderId,reportedName:senderName,
+    reason:sababu.trim()+" [Group: "+(currentPublicGroup?currentPublicGroup.name:"")+"]",
+    createdMs:Date.now()});
+  alert("Report yako imepokelewa. Admin ataichunguza.");
+}
 function showTab(tab){
   if(!myProfile&&tab!=="profile"){alert("Jaza profile yako kwanza.");tab="profile";}
   document.getElementById("friendsArea").classList.toggle("hidden",tab!=="public");
@@ -639,6 +598,7 @@ function showTab(tab){
   document.getElementById("tabProfile").classList.toggle("on",tab==="profile");
   if(tab==="profile")jazaProfile();
   if(tab==="private")renderPrivate();
+  if(tab==="public")renderPublicGroups();
   tumiaLugha();
 }
 auth.onAuthStateChanged(async user=>{
@@ -694,8 +654,76 @@ function listenPrivate(){
     snap.forEach(d=>channels.push({id:d.id,...d.data()}));
     renderPrivate();
   });
+  db.collection("publicGroups").orderBy("createdMs","desc").onSnapshot(snap=>{
+    publicGroups=[];
+    snap.forEach(d=>publicGroups.push({id:d.id,...d.data()}));
+    renderPublicGroups();
+  });
+  db.collection("books").orderBy("createdAt","desc").onSnapshot(snap=>{
+    libraryBooks=[];
+    snap.forEach(d=>libraryBooks.push({id:d.id,...d.data()}));
+  });
 }
 function mtu(uid){return people.find(p=>p.uid===uid);}
+function renderPublicGroups(){
+  const el=document.getElementById("publicGroupList");
+  if(!el)return;
+  el.innerHTML=publicGroups.length?publicGroups.map(g=>{
+    const nimejiunga=(g.members||[]).includes(myUid);
+    return `<div class="person" onclick="openPublicGroup('${g.id}')">
+      <img src="logo.svg" alt="">
+      <div style="flex:1"><b>🌍 ${esc(g.name)}</b>
+      <p>${esc(g.category)} • Wanachama ${(g.members||[]).length}</p>
+      <p>${esc(g.description||"")}</p></div>
+      <button class="btn smallBtn">${nimejiunga?"Fungua":"Jiunge Bure"}</button>
+    </div>`;}).join("")
+   :`<div class="person"><div><b>Bado hakuna group la public</b><p>Admin akitengeneza group, litaonekana hapa.</p></div></div>`;
+  tumiaLugha();
+}
+async function openPublicGroup(id){
+  const g=publicGroups.find(x=>x.id===id); if(!g)return;
+  const nimejiunga=(g.members||[]).includes(myUid);
+  if(!nimejiunga){
+    await db.collection("publicGroups").doc(id).update({
+      members:firebase.firestore.FieldValue.arrayUnion(myUid)});
+  }
+  currentPublicGroup=g;
+  openConversation("public_"+id,"🌍 "+g.name,"logo.svg",
+    g.category+" • Wanachama "+((g.members||[]).length+(nimejiunga?0:1)),true,false,null);
+  document.getElementById("libraryBtn").style.display="block";
+}
+function funguaLibrary(){
+  if(!currentPublicGroup)return;
+  document.getElementById("libraryTitle").textContent="📚 Library ya "+currentPublicGroup.name;
+  document.getElementById("bookReader").classList.add("hidden");
+  const cat=(currentPublicGroup.category||"").toLowerCase();
+  const vitabu=libraryBooks.filter(b=>
+    (b.category||"").toLowerCase().includes(cat)||cat.includes((b.category||"").toLowerCase()));
+  const vyote=vitabu.length?vitabu:libraryBooks;
+  document.getElementById("libraryList").innerHTML=vyote.length?vyote.map(b=>
+    `<div class="person" onclick="somaKitabu(${libraryBooks.indexOf(b)})">
+      <img src="logo.svg" alt="">
+      <div><b>📖 ${esc(b.title)}</b><p>${esc(b.author)} • ${esc(b.category)} • Kurasa ${(b.pages||[]).length}</p></div>
+    </div>`).join("")
+   :`<p class="small">Bado hakuna kitabu kwenye Library hii.</p>`;
+  document.getElementById("libraryBox").style.display="flex";
+}
+function fungaLibrary(){document.getElementById("libraryBox").style.display="none";}
+function somaKitabu(i){
+  currentBook=libraryBooks[i];currentBookPage=0;
+  document.getElementById("bookReader").classList.remove("hidden");
+  onyeshaUkurasa();
+}
+function onyeshaUkurasa(){
+  document.getElementById("bookTitle").textContent="📖 "+currentBook.title+
+    " ("+(currentBookPage+1)+"/"+currentBook.pages.length+")";
+  document.getElementById("bookPage").textContent=currentBook.pages[currentBookPage];
+}
+function badiliUkurasa(step){
+  const next=currentBookPage+step;
+  if(next<0||next>=currentBook.pages.length)return;
+  currentBookPage=next;onyeshaUkurasa();
+}
 function renderPrivate(){
   if(!myProfile)return;
   const sasa=Date.now();
@@ -707,7 +735,6 @@ function renderPrivate(){
     html+=`<div class="statusItem" onclick="funguaStatus('${s.id}')"><img src="${s.photo||"logo.svg"}"><span>${s.uid===myUid?"Mimi":esc(s.name)}${s.type==="video"?" 🎥":""}</span></div>`;
   });
   document.getElementById("statusRow").innerHTML=html;
-
   const marafiki=privateIds.map(mtu).filter(Boolean);
   document.getElementById("privateList").innerHTML=marafiki.length?marafiki.map(p=>
    `<div class="person" onclick="openChat('${p.uid}')">
@@ -717,18 +744,15 @@ function renderPrivate(){
       <button class="removeBtn" onclick="event.stopPropagation();mtoePrivate('${p.uid}','${esc(p.name)}')">🗑 Mtoe</button>
     </div>`).join("")
    :`<div class="person"><div><b>Bado huna private friend</b><p>Mwambie rafiki yako akupe code yake, iingize hapo juu.</p></div></div>`;
-
   document.getElementById("groupMembers").innerHTML=marafiki.length?marafiki.map(p=>
     `<label class="checkItem"><input type="checkbox" class="groupCheck" value="${p.uid}"> ${esc(p.name)}</label>`).join("")
    :`<p class="small">Ongeza private friends kwanza ndipo uunde group.</p>`;
-
   document.getElementById("groupList").innerHTML=groups.length?groups.map(g=>
    `<div class="person" onclick="openGroup('${g.id}')">
       <img src="logo.svg" alt="">
       <div><b>👥 ${esc(g.name)}</b><p>Wanachama ${g.members.length}</p></div>
     </div>`).join("")
    :`<div class="person"><div><b>Bado huna group</b><p>Unda group lako hapo chini.</p></div></div>`;
-
   document.getElementById("channelList").innerHTML=channels.length?channels.map(c=>{
     const nafollow=(c.followers||[]).includes(myUid)||c.ownerId===myUid;
     return `<div class="person" onclick="openChannel('${c.id}')">
@@ -762,8 +786,7 @@ async function wekaStatus(data){
   if(!confirm("Kuweka status ni "+beiText(BEI.status)+". Iendelee?"))return false;
   if(!await kataCoin(BEI.status))return false;
   await db.collection("statuses").add({
-    uid:myUid,name:myProfile.name,photo:myProfile.photo||"",
-    createdMs:Date.now(),...data});
+    uid:myUid,name:myProfile.name,photo:myProfile.photo||"",createdMs:Date.now(),...data});
   alert("Status yako imewekwa, itaonekana masaa 24 kwa private friends wako.");
   return true;
 }
@@ -930,8 +953,6 @@ function renderPeople(){
                :"Bado hakuna marafiki waliojisajili. Mtumie mtu link ya TinTon ajisajili, ataonekana hapa.";
   tumiaLugha();
 }
-
-/* ---------- KUFUTA UJUMBE ---------- */
 let ujumbeWaKufuta=null;
 function chaguaKufuta(msgId,senderUid){
   ujumbeWaKufuta=msgId;
@@ -959,10 +980,10 @@ async function futaKwaWote(){
   }catch(err){alert("Imeshindikana kufuta: "+err.message);}
   fungaDeleteBox();
 }
-/* ---------- MWISHO KUFUTA ---------- */
-
 function openConversation(id,title,photo,place,canSend,showCalls,person){
   selected=person||null; chatId=id;
+  if(!id.startsWith("public_"))currentPublicGroup=null;
+  document.getElementById("libraryBtn").style.display="none";
   document.getElementById("mainScreen").style.display="none";
   document.getElementById("chatScreen").style.display="flex";
   document.getElementById("chatPhoto").src=photo||"logo.svg";
@@ -990,10 +1011,12 @@ function openConversation(id,title,photo,place,canSend,showCalls,person){
         if((m.deletedFor||[]).includes(myUid))return;
         const jina=(!selected&&m.senderId!==myUid&&m.senderName)?`<span class="senderName">${esc(m.senderName)}</span>`:"";
         const del=m.deletedForAll?"":`<button class="delBtn" title="Futa" onclick="chaguaKufuta('${d.id}','${m.senderId}')">🗑️</button>`;
+        const ripoti=(currentPublicGroup&&m.senderId!==myUid&&!m.deletedForAll)
+          ?`<button class="delBtn" title="Ripoti" onclick="ripotiUjumbe('${m.senderId}','${esc(m.senderName||"Mtumiaji")}')">🚩</button>`:"";
         if(m.deletedForAll)box.innerHTML+=`<div class="msg deletedMsg ${mine}">${jina}🚫 Ujumbe huu umefutwa</div>`;
-        else if(m.type==="gift")box.innerHTML+=`<div class="msg giftMsg ${mine}">${del}${jina}<span class="giftIcon">${esc(m.icon)}</span>${esc(m.giftName)}<br><span class="small">${m.price===0?"BURE":"★ "+m.price+" coin"}</span></div>`;
-        else if(m.type==="voice")box.innerHTML+=`<div class="msg ${mine}">${del}${jina}🎤<br><audio controls src="${m.audio}"></audio></div>`;
-        else box.innerHTML+=`<div class="msg ${mine}">${del}${jina}${esc(m.text)}</div>`;
+        else if(m.type==="gift")box.innerHTML+=`<div class="msg giftMsg ${mine}">${del}${ripoti}${jina}<span class="giftIcon">${esc(m.icon)}</span>${esc(m.giftName)}<br><span class="small">${m.price===0?"BURE":"★ "+m.price+" coin"}</span></div>`;
+        else if(m.type==="voice")box.innerHTML+=`<div class="msg ${mine}">${del}${ripoti}${jina}🎤<br><audio controls src="${m.audio}"></audio></div>`;
+        else box.innerHTML+=`<div class="msg ${mine}">${del}${ripoti}${jina}${esc(m.text)}</div>`;
       });
       box.scrollTop=box.scrollHeight;
       tumiaLugha();
@@ -1016,6 +1039,7 @@ function openChannel(id){
 }
 function closeChat(){
   if(unsubMsgs)unsubMsgs();
+  currentPublicGroup=null;
   document.getElementById("giftBox").style.display="none";
   document.getElementById("chatScreen").style.display="none";
   document.getElementById("mainScreen").style.display="block";
@@ -1034,6 +1058,10 @@ async function tumaUjumbe(data){
 async function sendMsg(){
   const input=document.getElementById("chatInput");
   const text=input.value.trim(); if(!text||!chatId)return;
+  if(currentPublicGroup&&/(https?:\/\/|www\.|\.com|\.co\.tz|\.net|\.org|wa\.me|t\.me)/i.test(text)){
+    alert("🚫 Link haziruhusiwi kwenye group za public, kwa usalama dhidi ya matapeli.");
+    return;
+  }
   input.value=""; await tumaUjumbe({type:"text",text});
 }
 function toggleGifts(){
@@ -1104,9 +1132,7 @@ async function startCall(video){
   callIsVideo=video;
   document.getElementById("callScreen").style.display="block";
   document.getElementById("callStatus").textContent="Inaita "+selected.name+"...";
-  tumiaLugha();
-  anzaMlio();
-  makePC();
+  tumiaLugha(); anzaMlio(); makePC();
   try{await getCallMedia(video);}
   catch(e){alert("Ruhusu camera na microphone kwanza.");endCallLocal();return;}
   const callRef=db.collection("calls").doc(); currentCallId=callRef.id;
@@ -1138,8 +1164,7 @@ function listenIncoming(){
         incomingCall={id:c.doc.id,...data};
         document.getElementById("incomingText").textContent=(data.video?"📹 ":"📞 ")+data.callerName+" anakupigia "+(data.video?"video":"audio");
         document.getElementById("incoming").style.display="flex";
-        tumiaLugha();
-        anzaMlio();
+        tumiaLugha(); anzaMlio();
       }
       if(incomingCall&&c.doc.id===incomingCall.id&&data.status!=="ringing"){
         incomingCall=null; document.getElementById("incoming").style.display="none";
