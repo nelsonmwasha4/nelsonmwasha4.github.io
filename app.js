@@ -1,10 +1,10 @@
 let demoProducts=[
- {name:"Simu Tecno Spark",type:"Simu",price:285000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"📱",photo:""},
- {name:"Viatu vya Kukimbia",type:"Mavazi",price:65000,region:"Arusha",area:"Sanawari",phone:"07XX XXX XXX",emoji:"👟",photo:""},
- {name:"Headphones Bluetooth",type:"Simu",price:45000,region:"Mwanza",area:"Nyamagana",phone:"07XX XXX XXX",emoji:"🎧",photo:""},
- {name:"Mkoba wa Ngozi",type:"Mavazi",price:55000,region:"Arusha",area:"Moshono",phone:"07XX XXX XXX",emoji:"👜",photo:""},
- {name:"Asali Halisi 1L",type:"Chakula",price:18000,region:"Manyara",area:"Babati",phone:"07XX XXX XXX",emoji:"🍯",photo:""},
- {name:"Taa ya Sola",type:"Nyumbani",price:32000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"💡",photo:""}
+ {name:"Simu Tecno Spark",type:"Simu",price:285000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"📱",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Simu nzuri, betri inakaa sana. Karibu dukani kwetu Kimandolu."},
+ {name:"Viatu vya Kukimbia",type:"Mavazi",price:65000,region:"Arusha",area:"Sanawari",phone:"07XX XXX XXX",emoji:"👟",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Viatu vyepesi vya kukimbia na mazoezi."},
+ {name:"Headphones Bluetooth",type:"Simu",price:45000,region:"Mwanza",area:"Nyamagana",phone:"07XX XXX XXX",emoji:"🎧",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Sauti safi, betri masaa 20."},
+ {name:"Mkoba wa Ngozi",type:"Mavazi",price:55000,region:"Arusha",area:"Moshono",phone:"07XX XXX XXX",emoji:"👜",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Mkoba wa ngozi halisi, unadumu miaka."},
+ {name:"Asali Halisi 1L",type:"Chakula",price:18000,region:"Manyara",area:"Babati",phone:"07XX XXX XXX",emoji:"🍯",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Asali halisi kutoka Babati, haijachanganywa."},
+ {name:"Taa ya Sola",type:"Nyumbani",price:32000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"💡",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Taa ya sola, inawaka usiku kucha."}
 ];
 let products=[...demoProducts];
 let cart=[],orders=[],tokens=0,activeCat="Zote",lang="sw",uploadedPhoto="",videoStream=null,accountPhoto="";
@@ -49,15 +49,50 @@ function normPhone(p){
  return d;
 }
 function cardHTML(p,i){
- let visual=p.photo?`<img src="${p.photo}">`:p.emoji;
- return `<div class="card" style="margin-top:0">
- <div class="product-img">${visual}</div>
- <b>${p.name}</b>
- <div class="small">🏷️ ${p.type}<br>📍 ${p.area}, ${p.region}<br>📞 ${p.phone}</div>
- <p class="price">${money(p.price)}</p>
- <button class="btn" onclick="addCart(${i})">🛒 Nunua</button>
- <button class="btn btn-y" onclick="chatSeller(${i})">💬 Chat na Muuzaji</button>
- <button class="btn" onclick="callSeller(${i})">📞 Mpigie Simu</button></div>`;
+ let visual=p.photo?`<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover">`:`<div style="font-size:90px;text-align:center;padding:40px">${p.emoji}</div>`;
+ let boosted=p.boostedUntil&&p.boostedUntil>Date.now();
+ return `<div class="card" style="margin:0 0 14px;padding:0;overflow:hidden;text-align:left">
+  <div style="display:flex;gap:10px;align-items:center;padding:12px">
+    <img src="${p.sellerPhoto||'logo.svg'}" style="width:44px;height:44px;border-radius:50%;object-fit:cover">
+    <div><b>${p.sellerName||'Muuzaji wa TinTon'}</b>
+    <div class="small">📍 ${p.area}, ${p.region} ${boosted?'| 🚀 Imeboostwa':''}</div></div>
+  </div>
+  <p style="padding:0 12px;margin:0 0 10px">${p.desc||p.name}</p>
+  <div style="position:relative;height:320px;background:#f3f3f3">${visual}
+    <span style="position:absolute;left:12px;bottom:12px;background:#00a651;color:#fff;padding:6px 12px;border-radius:999px;font-weight:bold">${money(p.price)}</span>
+  </div>
+  <div style="padding:12px"><b>${p.name}</b>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn" onclick="toast('❤️ Umeipenda bidhaa hii')">❤️ Like</button>
+      <button class="btn" onclick="chatSeller(${i})">💬 Comment</button>
+      <button class="btn btn-y" onclick="addCart(${i})">🛒 Nunua</button>
+    </div>
+    <button class="btn" style="background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff" onclick="openBoost(${i})">🚀 Boost Bidhaa - TSh 10,000 / Siku 5</button>
+    <button class="btn" onclick="callSeller(${i})">📞 Mpigie Muuzaji</button>
+  </div></div>`;
+}
+let boostIndex=null;
+function openBoost(i){
+ boostIndex=i;
+ document.getElementById('boostCode').textContent='BOOST-'+Math.floor(1000+Math.random()*9000);
+ document.getElementById('boostBox').style.display='flex';
+}
+function closeBoost(){document.getElementById('boostBox').style.display='none'}
+async function submitBoost(){
+ let txn=document.getElementById('boostTxn').value.trim();
+ if(!txn){toast("⚠️ Ingiza namba ya muamala wa SMS");return}
+ try{
+  if(!auth.currentUser)await auth.signInAnonymously();
+  await db.collection('boostRequests').add({
+   productId:products[boostIndex].id||'',productName:products[boostIndex].name,
+   code:document.getElementById('boostCode').textContent,txn:txn,
+   amount:10000,days:5,status:'inasubiri',sellerId:auth.currentUser.uid,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  document.getElementById('boostTxn').value="";
+  closeBoost();
+  toast("✅ Ombi limetumwa. Tutahakiki malipo, bidhaa yako itapanda juu kwa siku 5");
+ }catch(err){console.error(err);toast("⚠️ Imeshindwa kutuma ombi. Jaribu tena")}
 }
 function chatSeller(i){
  let p=products[i];
@@ -81,9 +116,11 @@ function renderProducts(){
  let list=products.map((p,i)=>({p,i})).filter(x=>
   (activeCat==="Zote"||x.p.type===activeCat)&&
   (x.p.name+" "+x.p.type+" "+x.p.region+" "+x.p.area).toLowerCase().includes(q));
+ list.sort((a,b)=>((b.p.boostedUntil||0)>Date.now())-((a.p.boostedUntil||0)>Date.now()));
  document.getElementById('products').innerHTML=list.length?
   list.map(x=>cardHTML(x.p,x.i)).join(""):'<p class="small">Hakuna bidhaa iliyopatikana.</p>';
- document.getElementById('bestProducts').innerHTML=products.slice(0,4).map((p,i)=>cardHTML(p,i)).join("");
+ let best=[...products].sort((a,b)=>((b.boostedUntil||0)>Date.now())-((a.boostedUntil||0)>Date.now())).slice(0,4);
+ document.getElementById('bestProducts').innerHTML=best.map(p=>cardHTML(p,products.indexOf(p))).join("");
 }
 function renderChips(){
  let cats=["Zote",...new Set(products.map(p=>p.type))];
@@ -152,7 +189,10 @@ async function postProduct(){
      phone:normPhone(phone),
      emoji:"🛍️",
      photo:uploadedPhoto,
+     sellerName:document.getElementById('accName').textContent||"Muuzaji wa TinTon",
+     sellerPhoto:accountPhoto||"",
      sellerId:auth.currentUser.uid,
+     boostedUntil:0,
      createdAt:firebase.firestore.FieldValue.serverTimestamp()
    });
    uploadedPhoto="";
