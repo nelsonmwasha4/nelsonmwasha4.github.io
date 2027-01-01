@@ -10,7 +10,7 @@ body{margin:0;background:#fff5fa;color:#222}
 header{background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;padding:18px;text-align:center}
 .wrap{max-width:640px;margin:auto;padding:16px}
 .card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px rgba(255,46,136,.14);margin-bottom:16px}
-input{width:100%;padding:14px;margin:8px 0;border:2px solid #ffd3e8;border-radius:14px;font-size:16px;outline:none}
+input,textarea{width:100%;padding:14px;margin:8px 0;border:2px solid #ffd3e8;border-radius:14px;font-size:16px;outline:none}
 .btn{width:100%;padding:15px;border:none;border-radius:999px;background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
 .btn.smallBtn{width:auto;padding:9px 14px;font-size:13px;margin-top:0;white-space:nowrap}
 .btn.redBtn{background:#e53935}
@@ -61,6 +61,45 @@ h3{color:#7b2ff7;margin:20px 0 10px}
       <button class="btn redBtn" onclick="toka()">🚪 Toka Admin</button>
     </div>
 
+    <div class="stats">
+      <div class="stat"><b id="statUsers">0</b><span>Watumiaji</span></div>
+      <div class="stat"><b id="statProducts">0</b><span>Bidhaa</span></div>
+      <div class="stat"><b id="statBoost">0</b><span>Boost Zinasubiri</span></div>
+      <div class="stat"><b id="statPublicGroups">0</b><span>Group za Public</span></div>
+      <div class="stat"><b id="statGroups">0</b><span>Groups</span></div>
+      <div class="stat"><b id="statChannels">0</b><span>Channels</span></div>
+      <div class="stat"><b id="statReports">0</b><span>Reports</span></div>
+      <div class="stat"><b id="statFeedback">0</b><span>Feedback</span></div>
+      <div class="stat"><b id="statCoins">0</b><span>Coin zote</span></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">📢 Tangazo kwa Watumiaji Wote</h3>
+      <textarea id="tangazoText" rows="3" placeholder="Andika tangazo. Mfano: Karibuni kwenye group jipya la Wafanyabiashara!"></textarea>
+      <button class="btn" onclick="tumaTangazo()">📢 Tuma Tangazo</button>
+      <button class="btn darkBtn" onclick="futaTangazo()">Futa Tangazo</button>
+      <p class="small" style="text-align:center" id="tangazoState"></p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">🌍 Tengeneza Group la Public</h3>
+      <input id="pgName" placeholder="Jina la group. Mfano: Wafanyabiashara wa Tanzania">
+      <input id="pgCategory" placeholder="Aina. Mfano: Biashara, Wasomi, Mpira">
+      <input id="pgDesc" placeholder="Maelezo mafupi ya group">
+      <button class="btn" onclick="tengenezaPublicGroup()">🌍 Tengeneza Group</button>
+      <p class="small" style="text-align:center">Group litaonekana kwenye Public ya TinTon Chat kwa watu wote, wanajiunga bure.</p>
+    </div>
+
+    <h3>🌍 Group za Public</h3>
+    <div class="card" id="publicGroupsBox">Inapakia...</div>
+
+    <h3>🚀 Maombi ya Boost</h3>
+    <div class="card" id="boostBoxAdmin">Inapakia...</div>
+
+    <h3>🛒 Bidhaa za Market</h3>
+    <input placeholder="🔍 Tafuta bidhaa au muuzaji..." oninput="chujia(this,'productsBox')">
+    <div class="card" id="productsBox">Inapakia...</div>
+
     <div class="card">
       <h3 style="margin-top:0">🛒 TinTon Market</h3>
       <p class="stateText" id="marketState">Inapakia...</p>
@@ -93,16 +132,8 @@ h3{color:#7b2ff7;margin:20px 0 10px}
       <p class="small" style="text-align:center">Bei mpya zitaanza kutumika mara moja kwa watumiaji wote.</p>
     </div>
 
-    <div class="stats">
-      <div class="stat"><b id="statUsers">0</b><span>Watumiaji</span></div>
-      <div class="stat"><b id="statGroups">0</b><span>Groups</span></div>
-      <div class="stat"><b id="statChannels">0</b><span>Channels</span></div>
-      <div class="stat"><b id="statReports">0</b><span>Reports</span></div>
-      <div class="stat"><b id="statFeedback">0</b><span>Feedback</span></div>
-      <div class="stat"><b id="statCoins">0</b><span>Coin zote</span></div>
-    </div>
-
     <h3>👥 Watumiaji</h3>
+    <input placeholder="🔍 Tafuta mtumiaji..." oninput="chujia(this,'usersBox')">
     <div class="card" id="usersBox">Inapakia...</div>
 
     <h3>🚩 Reports</h3>
@@ -188,9 +219,57 @@ async function toka(){
 }
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function tarehe(ms){return ms?new Date(ms).toLocaleString():"";}
+function chujia(input,boxId){
+  const q=input.value.toLowerCase();
+  document.querySelectorAll("#"+boxId+" .item").forEach(el=>{
+    el.style.display=el.textContent.toLowerCase().includes(q)?"flex":"none";
+  });
+}
 const usersMap={};
 function jinaLa(uid){return (usersMap[uid]&&usersMap[uid].name)||"mtumiaji";}
 
+async function tumaTangazo(){
+  const text=document.getElementById("tangazoText").value.trim();
+  if(!text){alert("Andika tangazo kwanza.");return;}
+  await db.collection("settings").doc("app").set(
+    {announcement:text,announcementMs:Date.now()},{merge:true});
+  alert("📢 Tangazo limetumwa kwa watumiaji wote.");
+}
+async function futaTangazo(){
+  await db.collection("settings").doc("app").set({announcement:""},{merge:true});
+  document.getElementById("tangazoText").value="";
+  alert("Tangazo limefutwa.");
+}
+async function tengenezaPublicGroup(){
+  const name=document.getElementById("pgName").value.trim();
+  const category=document.getElementById("pgCategory").value.trim();
+  const desc=document.getElementById("pgDesc").value.trim();
+  if(!name){alert("Andika jina la group.");return;}
+  await db.collection("publicGroups").add({
+    name:name,category:category||"Jumla",description:desc,
+    isPublic:true,members:[],ownerName:"TinTon",
+    createdMs:Date.now(),
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  document.getElementById("pgName").value="";
+  document.getElementById("pgCategory").value="";
+  document.getElementById("pgDesc").value="";
+  alert("🎉 Group la public limetengenezwa: "+name);
+}
+async function kubaliBoost(requestId,productId){
+  if(!productId){alert("Bidhaa hii haina ID, haiwezi kuboostwa.");return;}
+  if(!confirm("Umehakiki malipo yameingia? Bidhaa itapanda juu siku 5."))return;
+  await db.collection("products").doc(productId).update({
+    boostedUntil:Date.now()+5*24*60*60*1000
+  });
+  await db.collection("boostRequests").doc(requestId).update({status:"imekubaliwa"});
+  alert("🚀 Boost imekubaliwa kwa siku 5.");
+}
+async function futaComments(productId){
+  if(!confirm("Kufuta comments zote za bidhaa hii?"))return;
+  await db.collection("products").doc(productId).update({comments:[]});
+  alert("💬 Comments zimefutwa.");
+}
 async function badiliMarket(washa){
   await db.collection("settings").doc("app").set({marketOpen:washa},{merge:true});
   alert(washa?"✅ TinTon Market imewashwa. Watu wanaweza kuingia."
@@ -285,6 +364,8 @@ function pakiaYote(){
       open?"🟢 Market IMEWASHWA, watu wanaingia":"🔴 Market IMEZIMWA, watu hawaingii";
     document.getElementById("freeState").textContent=
       data.freeMode?"🎉 BURE: Coin hazikatwi":"🪙 Malipo yanakatwa kawaida";
+    document.getElementById("tangazoState").textContent=
+      data.announcement?"Tangazo la sasa: "+data.announcement:"Hakuna tangazo kwa sasa.";
     const p=data.prices||{};
     const weka=(id,val)=>{document.getElementById(id).value=val;};
     weka("priceApple",p.apple??1); weka("priceRose",p.rose??2);
@@ -292,6 +373,54 @@ function pakiaYote(){
     weka("priceCar",p.car??50); weka("priceHouse",p.house??100);
     weka("priceVoice",p.voice??2); weka("priceStatus",p.status??1);
     weka("priceAudio",p.audio??2); weka("priceVideo",p.video??3);
+  });
+  db.collection("publicGroups").orderBy("createdMs","desc").onSnapshot(snap=>{
+    document.getElementById("statPublicGroups").textContent=snap.size;
+    let html="";
+    snap.forEach(d=>{
+      const g=d.data();
+      html+=`<div class="item"><div><b>🌍 ${esc(g.name)}</b>
+        <p>${esc(g.category)} • Wanachama ${(g.members||[]).length}</p>
+        <p>${esc(g.description)}</p></div>
+        <button class="btn smallBtn redBtn" onclick="futa('publicGroups','${d.id}')">Futa</button></div>`;
+    });
+    document.getElementById("publicGroupsBox").innerHTML=html||"Bado hujatengeneza group la public.";
+  });
+  db.collection("boostRequests").orderBy("createdAt","desc").onSnapshot(snap=>{
+    let zinasubiri=0,html="";
+    snap.forEach(d=>{
+      const b=d.data();
+      if(b.status==="inasubiri")zinasubiri++;
+      html+=`<div class="item"><div><b>🚀 ${esc(b.productName)}</b>
+        <p>Code: ${esc(b.code)} • Muamala: ${esc(b.txn)}</p>
+        <p>TSh ${(b.amount||0).toLocaleString()} / siku ${b.days||5} • Hali: ${esc(b.status)}</p></div>
+        <div class="actions">
+        ${b.status==="inasubiri"?`<button class="btn smallBtn greenBtn" onclick="kubaliBoost('${d.id}','${b.productId||""}')">✅ Kubali</button>`:""}
+        <button class="btn smallBtn redBtn" onclick="futa('boostRequests','${d.id}')">Futa</button>
+        </div></div>`;
+    });
+    document.getElementById("statBoost").textContent=zinasubiri;
+    document.getElementById("boostBoxAdmin").innerHTML=html||"Hakuna ombi la Boost bado.";
+  });
+  db.collection("products").orderBy("createdAt","desc").onSnapshot(snap=>{
+    document.getElementById("statProducts").textContent=snap.size;
+    let html="";
+    snap.forEach(d=>{
+      const p=d.data();
+      const boosted=p.boostedUntil&&p.boostedUntil>Date.now();
+      html+=`<div class="item">
+        <img src="${p.photo||"logo.svg"}" style="border-radius:12px">
+        <div><b>${esc(p.name)} ${boosted?"🚀":""}</b>
+        <p>TSh ${(p.price||0).toLocaleString()} • 📍 ${esc(p.area)}, ${esc(p.region)}</p>
+        <p>Muuzaji: ${esc(p.sellerName||"-")} • 📞 ${esc(p.phone||"-")}</p>
+        <p>❤️ ${(p.likes||[]).length} • 💬 ${(p.comments||[]).length}</p></div>
+        <div class="actions">
+          <button class="btn smallBtn darkBtn" onclick="futaComments('${d.id}')">💬 Futa Comments</button>
+          <button class="btn smallBtn redBtn" onclick="futa('products','${d.id}')">🗑️ Futa Bidhaa</button>
+        </div>
+      </div>`;
+    });
+    document.getElementById("productsBox").innerHTML=html||"Hakuna bidhaa bado.";
   });
   db.collection("chatProfiles").onSnapshot(snap=>{
     let jumlaCoin=0,html="";
