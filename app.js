@@ -7,7 +7,8 @@ let demoProducts=[
  {name:"Taa ya Sola",type:"Nyumbani",price:32000,region:"Arusha",area:"Kimandolu",phone:"07XX XXX XXX",emoji:"💡",photo:"",sellerName:"Muuzaji wa TinTon",desc:"Taa ya sola, inawaka usiku kucha.",likes:[],comments:[]}
 ];
 let products=[...demoProducts];
-let cart=[],orders=[],activeCat="Zote",lang="sw",uploadedPhoto="",videoStream=null,accountPhoto="";
+let activeCat="Zote",lang="sw",uploadedPhoto="",videoStream=null,accountPhoto="";
+let myOrders=[],currentChatId="",unsubOrderChat=null,currentOrder=null;
 let saved=JSON.parse(localStorage.getItem('tintonSaved')||"[]");
 let notifs=["🎉 Karibu TinTon Market! Post bidhaa yako bure, uza bure."];
 
@@ -67,9 +68,9 @@ function cardHTML(p,i){
       <button class="btn" onclick="shareProduct(${i})">↗️ Share</button>
       <button class="btn" onclick="saveProduct(${i})">${isSaved?'🔖 Saved':'🔖 Save'}</button>
     </div>
-    <button class="btn btn-y" onclick="addCart(${i})">🛒 Order Bidhaa</button>
+    <button class="btn btn-y" onclick="orderProduct(${i})">🛒 Order Bidhaa</button>
     <button class="btn" style="background:linear-gradient(135deg,#ff2e88,#7b2ff7);color:#fff" onclick="openBoost(${i})">🚀 Boost Bidhaa - TSh 10,000 / Siku 5</button>
-    <button class="btn" onclick="callSeller(${i})">📞 Mpigie Muuzaji</button>
+    <button class="btn" onclick="chatNaMuuzaji(${i})">💬 Chat na Muuzaji Ndani ya TinTon</button>
   </div></div>`;
 }
 async function toggleLike(i){
@@ -150,23 +151,6 @@ async function submitBoost(){
   toast("✅ Ombi limetumwa. Tutahakiki malipo, bidhaa yako itapanda juu kwa siku 5");
  }catch(err){console.error(err);toast("⚠️ Imeshindwa kutuma ombi. Jaribu tena")}
 }
-function chatSeller(i){
- let p=products[i];
- let phone=normPhone(p.phone);
- if(phone.length!==10){
-   toast("⚠️ Muuzaji wa bidhaa hii hajaweka namba halisi bado");
-   return;
- }
- location.href="chat.html?to="+phone+"&name="+encodeURIComponent("Muuzaji wa "+p.name);
-}
-function callSeller(i){
- let phone=normPhone(products[i].phone);
- if(phone.length!==10){
-   toast("⚠️ Muuzaji wa bidhaa hii hajaweka namba halisi bado");
-   return;
- }
- location.href="tel:"+phone;
-}
 function renderProducts(){
  let q=(document.getElementById('search').value||"").toLowerCase();
  let list=products.map((p,i)=>({p,i})).filter(x=>
@@ -184,31 +168,151 @@ function renderChips(){
   `<button class="chip ${c===activeCat?'on':''}" onclick="activeCat='${c}';renderChips();renderProducts()">${c}</button>`).join("");
 }
 function searchFromHome(v){document.getElementById('search').value=v;go('market');renderProducts()}
-function addCart(i){cart.push(products[i]);updateCart();toast("✅ Order ya "+products[i].name+" imewekwa kikapuni")}
-function updateCart(){
- document.getElementById('cartCount').textContent=cart.length;
- document.getElementById('cartTotal').textContent=money(cart.reduce((s,p)=>s+p.price,0));
+
+/* ---------- ORDER NDANI YA TINTON ---------- */
+async function orderProduct(i){
+ let p=products[i];
+ if(!p.id||!p.sellerId){toast("⚠️ Bidhaa hii ni ya mfano, haiwezi kuagizwa");return}
+ if(!auth.currentUser)await auth.signInAnonymously();
+ if(p.sellerId===auth.currentUser.uid){toast("⚠️ Hii ni bidhaa yako mwenyewe");return}
+ let qty=parseInt(prompt("Unaagiza "+p.name+" ngapi? Bei "+money(p.price),"1"));
+ if(!qty||qty<1)return;
+ let ujumbe=prompt("Ujumbe kwa muuzaji (si lazima):","Habari, naagiza bidhaa hii. Bado ipo?")||"";
+ toast("⏳ Inatuma order...");
+ try{
+  let chatId=[auth.currentUser.uid,p.sellerId].sort().join("_");
+  let jinaLangu=document.getElementById('accName').textContent||"Mnunuzi wa TinTon";
+  let orderRef=await db.collection('orders').add({
+   buyerId:auth.currentUser.uid,buyerName:jinaLangu,
+   sellerId:p.sellerId,sellerName:p.sellerName||"Muuzaji wa TinTon",
+   productId:p.id,productName:p.name,productPhoto:p.photo||"",
+   price:p.price,qty:qty,total:p.price*qty,
+   station:document.getElementById('station').value,
+   status:"inasubiri",chatId:chatId,createdMs:Date.now(),
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  await db.collection('chats').doc(chatId).set(
+   {participants:[auth.currentUser.uid,p.sellerId],
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  await db.collection('chats').doc(chatId).collection('messages').add({
+   type:"text",
+   text:"📦 ORDER: "+p.name+" x"+qty+" = "+money(p.price*qty)+
+        "\n📍 Kituo: "+document.getElementById('station').value+
+        (ujumbe?"\n💬 "+ujumbe:""),
+   senderId:auth.currentUser.uid,senderName:jinaLangu,orderId:orderRef.id,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  toast("🎉 Order imetumwa kwa muuzaji ndani ya TinTon!");
+  go('orders');
+ }catch(err){console.error(err);toast("⚠️ Imeshindwa kutuma order. Jaribu tena")}
 }
-function checkout(){
- if(!cart.length){toast("🧺 Kikapu chako ni tupu");return}
- let total=cart.reduce((s,p)=>s+p.price,0);
- orders.unshift({items:cart.map(p=>p.name).join(", "),total,
-  station:document.getElementById('station').value,status:"Order imepokelewa 📦"});
- cart=[];updateCart();renderOrders();
- notifs.unshift("📦 Order yako imepokelewa. Muuzaji atawasiliana nawe.");
- renderNotifs();
- toast("🎉 Order yako imetumwa!");
- go('orders');
+async function chatNaMuuzaji(i){
+ let p=products[i];
+ if(!p.sellerId){toast("⚠️ Bidhaa hii ni ya mfano");return}
+ if(!auth.currentUser)await auth.signInAnonymously();
+ if(p.sellerId===auth.currentUser.uid){toast("⚠️ Hii ni bidhaa yako mwenyewe");return}
+ let chatId=[auth.currentUser.uid,p.sellerId].sort().join("_");
+ await db.collection('chats').doc(chatId).set(
+  {participants:[auth.currentUser.uid,p.sellerId],
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+ funguaChatYaOrder(chatId,p.sellerName||"Muuzaji wa TinTon",null);
+}
+function listenOrders(){
+ let uid=auth.currentUser.uid;
+ let zaKununua=[],zaKuuza=[];
+ const unganisha=()=>{
+  let map={};
+  [...zaKununua,...zaKuuza].forEach(o=>map[o.id]=o);
+  myOrders=Object.values(map).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0));
+  renderOrders();
+ };
+ db.collection('orders').where('buyerId','==',uid).onSnapshot(s=>{
+  zaKununua=s.docs.map(d=>({id:d.id,...d.data()}));unganisha();
+ },err=>console.error(err));
+ db.collection('orders').where('sellerId','==',uid).onSnapshot(s=>{
+  zaKuuza=s.docs.map(d=>({id:d.id,...d.data()}));unganisha();
+ },err=>console.error(err));
 }
 function renderOrders(){
- document.getElementById('orderBadge').textContent=orders.length;
- document.getElementById('orderList').innerHTML=orders.length?
-  orders.map((o,i)=>`<div class="card"><b>Order #${orders.length-i}</b>
-   <p class="small">${o.items}</p><p class="price">${money(o.total)}</p>
-   <p class="small">📍 Kituo: ${o.station}<br>Hali: ${o.status}</p>
-   <button class="btn" onclick="orders[${i}].status='Imekamilika ✅';renderOrders();toast('Asante 🙏')">✅ Nimepokea na Kukagua</button></div>`).join("")
-  :'<p class="small">Bado huna order.</p>';
+ let uid=auth.currentUser?auth.currentUser.uid:"";
+ let zinazosubiri=myOrders.filter(o=>o.sellerId===uid&&o.status==="inasubiri").length;
+ document.getElementById('orderBadge').textContent=zinazosubiri;
+ document.getElementById('orderList').innerHTML=myOrders.length?
+  myOrders.map(o=>{
+   let mimiMuuzaji=o.sellerId===uid;
+   let jinaLaMwingine=mimiMuuzaji?o.buyerName:o.sellerName;
+   return `<div class="card">
+    <b>${mimiMuuzaji?"📥 Order imekuja":"📦 Order yako"}: ${o.productName} x${o.qty}</b>
+    <p class="price">${money(o.total)}</p>
+    <p class="small">${mimiMuuzaji?"Mnunuzi: "+o.buyerName:"Muuzaji: "+o.sellerName}
+    <br>📍 Kituo: ${o.station}<br>Hali: <b>${o.status}</b></p>
+    <button class="btn btn-y" onclick="funguaChatYaOrder('${o.chatId}','${jinaLaMwingine}','${o.id}')">💬 Ongea Ndani ya TinTon</button>
+    ${mimiMuuzaji&&o.status==="inasubiri"?`
+      <button class="btn" onclick="badiliHaliYaOrder('${o.id}','imekubaliwa')">✅ Kubali Order</button>
+      <button class="btn" style="background:#e53935" onclick="badiliHaliYaOrder('${o.id}','imekataliwa')">❌ Kataa</button>`:""}
+    ${mimiMuuzaji&&o.status==="imekubaliwa"?`
+      <button class="btn" onclick="badiliHaliYaOrder('${o.id}','imekamilika')">📦 Imekamilika</button>`:""}
+   </div>`}).join("")
+  :'<p class="small">Bado huna order. Nenda sokoni uanze kununua.</p>';
 }
+async function badiliHaliYaOrder(id,hali){
+ await db.collection('orders').doc(id).update({status:hali});
+ toast("✅ Hali ya order: "+hali);
+}
+function funguaChatYaOrder(chatId,jina,orderId){
+ currentChatId=chatId;
+ currentOrder=myOrders.find(o=>o.id===orderId)||null;
+ document.getElementById('chatName').textContent=jina;
+ document.getElementById('chatStatus').textContent=currentOrder?
+  "📦 "+currentOrder.productName+" • "+money(currentOrder.total)+" • "+currentOrder.status:
+  "💬 Mazungumzo ndani ya TinTon";
+ go('chat');
+ if(unsubOrderChat)unsubOrderChat();
+ unsubOrderChat=db.collection('chats').doc(chatId).collection('messages')
+  .orderBy('createdAt','asc').onSnapshot(snap=>{
+   let box=document.getElementById('chatBox');box.innerHTML="";
+   snap.forEach(d=>{
+    let m=d.data();
+    if((m.deletedFor||[]).includes(auth.currentUser.uid))return;
+    let who=m.senderId===auth.currentUser.uid?"me":"them";
+    let maudhui=m.deletedForAll?"🚫 Ujumbe huu umefutwa":
+      m.type==="voice"?`🎤<br><audio controls src="${m.audio}"></audio>`:
+      m.type==="gift"?`${m.icon||"🎁"} ${m.giftName||""}`:(m.text||"");
+    box.innerHTML+=`<div class="msg ${who}" style="white-space:pre-line">${maudhui}</div>`;
+   });
+   box.scrollTop=box.scrollHeight;
+  });
+}
+async function sendChat(){
+ let input=document.getElementById('chatInput'),text=input.value.trim();
+ if(!text||!currentChatId)return;
+ if(/(https?:\/\/|www\.|wa\.me|t\.me|(\+?255|0)[67]\d{8})/i.test(text.replace(/[\s-]/g,""))){
+  toast("🚫 Link na namba za simu haziruhusiwi. Ongea ndani ya TinTon");return;
+ }
+ input.value="";
+ await db.collection('chats').doc(currentChatId).collection('messages').add({
+  type:"text",text:text,
+  senderId:auth.currentUser.uid,
+  senderName:document.getElementById('accName').textContent||"Mtumiaji wa TinTon",
+  createdAt:firebase.firestore.FieldValue.serverTimestamp()
+ });
+}
+function sendChatPhoto(input){
+ let file=input.files[0];if(!file||!currentChatId)return;
+ let reader=new FileReader();
+ reader.onload=async e=>{
+  await db.collection('chats').doc(currentChatId).collection('messages').add({
+   type:"text",text:"🖼️ Picha imetumwa",
+   senderId:auth.currentUser.uid,
+   senderName:document.getElementById('accName').textContent||"Mtumiaji wa TinTon",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+ };
+ reader.readAsDataURL(file);
+}
+function checkout(){toast("🛒 Bonyeza Order Bidhaa kwenye bidhaa unayotaka")}
+function addCart(i){orderProduct(i)}
+/* ---------- MWISHO ORDER ---------- */
 
 function previewPhoto(input){
  let file=input.files[0];if(!file)return;
@@ -234,19 +338,16 @@ async function postProduct(){
      desc=pDesc.value.trim();
  if(!uploadedPhoto){toast("🖼️ Pakia picha kutoka Gallery au Camera kwanza");return}
  if(!name||!type||!price||!region||!area||!phone){toast("⚠️ Jaza sehemu zote: jina, aina, bei, mkoa, sehemu na namba ya simu");return}
- if(normPhone(phone).length!==10){toast("⚠️ Andika namba halisi ya simu, mfano 0712345678. Ndiyo itakayotumika kwenye Chat");return}
+ if(normPhone(phone).length!==10){toast("⚠️ Andika namba halisi ya simu, mfano 0712345678");return}
  if(price>=10000000&&!confirm("Una uhakika bei ni "+money(price)+"?"))return;
  toast("⏳ Inapakia bidhaa mtandaoni...");
  try{
    if(!auth.currentUser)await auth.signInAnonymously();
    await db.collection('products').add({
      name,type,price,region,area,desc,
-     phone:normPhone(phone),
-     emoji:"🛍️",
-     photo:uploadedPhoto,
+     phone:normPhone(phone),emoji:"🛍️",photo:uploadedPhoto,
      sellerName:document.getElementById('accName').textContent||"Muuzaji wa TinTon",
-     sellerPhoto:accountPhoto||"",
-     sellerId:auth.currentUser.uid,
+     sellerPhoto:accountPhoto||"",sellerId:auth.currentUser.uid,
      boostedUntil:0,likes:[],comments:[],
      createdAt:firebase.firestore.FieldValue.serverTimestamp()
    });
@@ -322,8 +423,7 @@ async function publishBook(){
      title:title,
      author:bookAuthor.value.trim()||"TinTon Market",
      category:bookCategory.value.trim()||"Kitabu",
-     pages:[...draftPages],
-     ownerId:auth.currentUser.uid,
+     pages:[...draftPages],ownerId:auth.currentUser.uid,
      createdAt:firebase.firestore.FieldValue.serverTimestamp()
    });
    draftPages=[];renderDraftPages();
@@ -346,32 +446,6 @@ function changeOwnerPassword(){
  toast("🎉 Password ya mmiliki imebadilishwa");
 }
 
-function addMsg(who,html){
- let box=document.getElementById('chatBox');
- let id="m"+Date.now();
- let ticks=who==="me"?`<span class="ticks" id="${id}">✓ Imetumwa</span>`:"";
- box.innerHTML+=`<div class="msg ${who}">${html}${ticks}</div>`;
- box.scrollTop=box.scrollHeight;
- if(who==="me"){
-   setTimeout(()=>{let t=document.getElementById(id);if(t)t.textContent="✓✓ Imefika"},600);
-   setTimeout(()=>{let t=document.getElementById(id);if(t){t.textContent="✓✓ Imesomwa";t.classList.add('read')}},1400);
- }
-}
-function sendChat(){
- let input=document.getElementById('chatInput'),text=input.value.trim();
- if(!text)return;
- addMsg("me",text);input.value="";
- setTimeout(()=>addMsg("them","Asante kwa ujumbe wako 🙏 Nitakujibu hivi karibuni."),1800);
-}
-function sendChatPhoto(input){
- let file=input.files[0];if(!file)return;
- let reader=new FileReader();
- reader.onload=e=>{
-   addMsg("me",`<img src="${e.target.result}">`);
-   setTimeout(()=>addMsg("them","Nimeiona picha yako 🖼️ Asante!"),1800);
- };
- reader.readAsDataURL(file);
-}
 async function startVideo(){
  document.getElementById('videoName').textContent=document.getElementById('chatName').textContent;
  document.getElementById('videoBox').style.display='flex';
@@ -433,11 +507,11 @@ async function saveAccount(){
    let profile={name,country,region,photo:accountPhoto,
      phone:phone?normPhone(phone):"",isTrader:traderCheck.checked,
      updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-   await db.collection('users').doc(uid).set(profile);
+   await db.collection('users').doc(uid).set(profile,{merge:true});
    await db.collection('chatProfiles').doc(uid).set({
      name,country,region,photo:accountPhoto,
      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-   });
+   },{merge:true});
    showAccount(profile);
    toast("🎉 Akaunti imehifadhiwa na TinTon Chat imejazwa yenyewe!");
  }catch(err){
@@ -455,10 +529,11 @@ async function loadAccount(){
 }
 function toggleLang(){lang=lang==="sw"?"en":"sw";toast(lang==="sw"?"🌐 Lugha: Kiswahili":"🌐 Language: English")}
 
-renderChips();renderProducts();renderArticles();renderDraftPages();renderNotifs();
+renderChips();renderProducts();renderArticles();renderDraftPages();renderNotifs();renderOrders();
 
 auth.signInAnonymously().then(()=>{
  loadAccount();
+ listenOrders();
  db.collection('products').orderBy('createdAt','desc').onSnapshot(snap=>{
    let online=snap.docs.map(d=>({id:d.id,...d.data()}));
    products=[...online,...demoProducts];
